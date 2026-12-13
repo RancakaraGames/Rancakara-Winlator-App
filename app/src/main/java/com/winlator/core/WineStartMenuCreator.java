@@ -70,6 +70,14 @@ public abstract class WineStartMenuCreator {
         File containerStartMenuFile = new File(container.getRootDir(), ".startmenu");
         removeOldMenu(containerStartMenuFile, startMenuDir);
 
+        // Keep a direct File Explorer shortcut on the Wine desktop.
+        File desktopDir = new File(container.getUserDir(), "Desktop");
+        if (!desktopDir.isDirectory()) desktopDir.mkdirs();
+        File explorerShortcut = new File(desktopDir, "File Explorer.lnk");
+        if (!explorerShortcut.isFile()) {
+            MSLink.createFile("C:/windows/wfm.exe", explorerShortcut);
+        }
+
         try {
             JSONArray data = new JSONArray(FileUtils.readString(context, "wine_startmenu.json"));
             FileUtils.writeString(containerStartMenuFile, data.toString());
