@@ -2,8 +2,12 @@
 
 buildscript {
     repositories {
-        mavenCentral()
+        // Mirrors are listed first to avoid intermittent missing-artifact responses
+        // from the default Maven endpoints in hosted CI environments.
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
         google()
+        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.4.2'
@@ -15,7 +19,9 @@ buildscript {
 
 allprojects {
     repositories {
-        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
         google()
+        mavenCentral()
     }
 }
