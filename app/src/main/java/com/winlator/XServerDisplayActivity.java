@@ -631,22 +631,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
         if (MainActivity.DEBUG_MODE) rootView.addView(AppUtils.createDebugMsgTextView(this));
 
-        RancakaraDesktopOverlay desktopOverlay = new RancakaraDesktopOverlay(this, action -> {
-            switch (action) {
-                case RancakaraDesktopOverlay.ACTION_KEYBOARD:
-                    AppUtils.showKeyboard(this);
-                    break;
-                case RancakaraDesktopOverlay.ACTION_TASK_MANAGER:
-                    (new TaskManagerDialog(this)).show();
-                    break;
-                case RancakaraDesktopOverlay.ACTION_INPUT_CONTROLS:
-                    showInputControlsDialog();
-                    break;
-                case RancakaraDesktopOverlay.ACTION_CLOSE:
-                    exit();
-                    break;
-            }
-        });
+        RancakaraDesktopOverlay desktopOverlay = new RancakaraDesktopOverlay(this);
         rootView.addView(desktopOverlay, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
