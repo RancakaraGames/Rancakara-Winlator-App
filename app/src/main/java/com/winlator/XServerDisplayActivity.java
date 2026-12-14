@@ -13,9 +13,7 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.Gravity;
-import android.widget.LinearLayout;
 import android.widget.HorizontalScrollView;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.view.MotionEvent;
 import android.view.View;
@@ -663,95 +661,6 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
         if (MainActivity.DEBUG_MODE) rootView.addView(AppUtils.createDebugMsgTextView(this));
         AppUtils.observeSoftKeyboardVisibility(drawerLayout, renderer::setScreenOffsetYRelativeToCursor);
-    }
-
-    private int dp(float value) {
-        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
-    }
-
-    private TextView createTaskbarButton(String label, LinearLayout taskbar, boolean prominent) {
-        TextView button = new TextView(this);
-        button.setText(label);
-        button.setTextColor(android.graphics.Color.WHITE);
-        button.setTextSize(13);
-        button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(12), 0, dp(12), 0);
-        button.setMinHeight(dp(42));
-        button.setBackgroundColor(prominent ? 0xff315b91 : 0x00333333);
-        taskbar.addView(button, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)));
-        return button;
-    }
-
-    private void launchDesktopProgram(String executable) {
-        if (winHandler != null) winHandler.exec(executable, "");
-    }
-
-    private void addInstalledStartMenuShortcuts(Menu menu, File directory, String folderPrefix) {
-        File[] entries = directory.listFiles();
-        if (entries == null) return;
-
-        for (File entry : entries) {
-            if (entry.isDirectory()) {
-                String childPrefix = folderPrefix.isEmpty() ? entry.getName() : folderPrefix+" - "+entry.getName();
-                addInstalledStartMenuShortcuts(menu, entry, childPrefix);
-            }
-            else if (entry.isFile() && entry.getName().toLowerCase().endsWith(".lnk")) {
-                MSLink.LinkInfo linkInfo = MSLink.extractLinkInfo(entry);
-                if (linkInfo == null || linkInfo.targetPath == null || linkInfo.targetPath.isEmpty()) continue;
-
-                String title = entry.getName().substring(0, entry.getName().length()-4);
-                if (!folderPrefix.isEmpty()) title = folderPrefix+" - "+title;
-                final String targetPath = linkInfo.targetPath;
-                final String arguments = linkInfo.arguments != null ? linkInfo.arguments : "";
-                menu.add(title).setOnMenuItemClickListener(item -> {
-                    if (winHandler != null) winHandler.exec(targetPath, arguments);
-                    return true;
-                });
-            }
-        }
-    }
-
-    private void showDesktopStartMenu(View anchor) {
-        if (container != null) WineStartMenuCreator.syncInstalledAppShortcuts(container);
-        PopupMenu popupMenu = new PopupMenu(this, anchor);
-        popupMenu.getMenu().add("File Explorer").setOnMenuItemClickListener(item -> {
-            launchDesktopProgram("C:\\windows\\wfm.exe");
-            return true;
-        });
-        popupMenu.getMenu().add("Notepad").setOnMenuItemClickListener(item -> {
-            launchDesktopProgram("C:\\windows\\notepad.exe");
-            return true;
-        });
-        popupMenu.getMenu().add("Command Prompt").setOnMenuItemClickListener(item -> {
-            launchDesktopProgram("C:\\windows\\system32\\cmd.exe");
-            return true;
-        });
-        popupMenu.getMenu().add("Wine Configuration").setOnMenuItemClickListener(item -> {
-            launchDesktopProgram("C:\\windows\\system32\\winecfg.exe");
-            return true;
-        });
-        popupMenu.getMenu().add("Internet Explorer").setOnMenuItemClickListener(item -> {
-            launchDesktopProgram("C:\\windows\\system32\\iexplore.exe");
-            return true;
-        });
-        popupMenu.getMenu().add("Task Manager").setOnMenuItemClickListener(item -> {
-            new TaskManagerDialog(this).show();
-            return true;
-        });
-
-        if (container != null) {
-            File commonPrograms = new File(container.getStartMenuDir(), "Programs");
-            File userPrograms = new File(container.getUserDir(), "Start Menu/Programs");
-            addInstalledStartMenuShortcuts(popupMenu.getMenu(), commonPrograms, "");
-            addInstalledStartMenuShortcuts(popupMenu.getMenu(), userPrograms, "");
-        }
-
-        popupMenu.getMenu().add("Winlator Controls").setOnMenuItemClickListener(item -> {
-            if (!drawerLayout.isDrawerOpen(GravityCompat.START)) drawerLayout.openDrawer(GravityCompat.START);
-            return true;
-        });
-        popupMenu.show();
     }
 
     private void showInputControlsDialog() {
