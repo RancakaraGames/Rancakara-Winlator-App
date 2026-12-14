@@ -65,10 +65,33 @@ public abstract class WineStartMenuCreator {
         }
     }
 
+    private static void createDesktopEntry(File desktopDir, String name, String targetPath, String iconLocation) {
+        File outputFile = new File(desktopDir, name+".lnk");
+        if (outputFile.isFile()) return;
+
+        MSLink.LinkInfo linkInfo = new MSLink.LinkInfo();
+        linkInfo.targetPath = targetPath;
+        linkInfo.iconLocation = iconLocation;
+        MSLink.createFile(linkInfo, outputFile);
+    }
+
+    private static void createDesktopEntries(Container container) {
+        File desktopDir = new File(container.getUserDir(), "Desktop");
+        if (!desktopDir.isDirectory()) desktopDir.mkdirs();
+
+        createDesktopEntry(desktopDir, "This PC", "C:/windows/wfm.exe", "shell32.dll");
+        createDesktopEntry(desktopDir, "File Explorer", "C:/windows/wfm.exe", "shell32.dll");
+        createDesktopEntry(desktopDir, "Notepad", "C:/windows/notepad.exe", "C:/windows/notepad.exe");
+        createDesktopEntry(desktopDir, "Command Prompt", "C:/windows/system32/cmd.exe", "C:/windows/system32/cmd.exe");
+        createDesktopEntry(desktopDir, "Task Manager", "C:/windows/system32/taskmgr.exe", "C:/windows/system32/taskmgr.exe");
+        createDesktopEntry(desktopDir, "Registry Editor", "C:/windows/regedit.exe", "C:/windows/regedit.exe");
+    }
+
     public static void create(Context context, Container container) {
         File startMenuDir = container.getStartMenuDir();
         File containerStartMenuFile = new File(container.getRootDir(), ".startmenu");
         removeOldMenu(containerStartMenuFile, startMenuDir);
+        createDesktopEntries(container);
 
         try {
             JSONArray data = new JSONArray(FileUtils.readString(context, "wine_startmenu.json"));
