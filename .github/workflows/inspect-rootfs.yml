@@ -99,8 +99,17 @@ jobs:
             dpkg-deb -x "$deb" /tmp/chrome-runtime
           done
           dpkg-deb -x /tmp/google-chrome-arm64.deb /tmp/chrome-runtime
-          echo "--- dependency tree using isolated ARM64 runtime root ---"
-          lddtree -a -R /tmp/chrome-runtime /tmp/chrome-runtime/opt/google/chrome/chrome || true
-          echo "--- runtime size ---"
+          echo "--- dependency tree against combined RootFS + downloaded ARM64 packages ---"
+          mkdir -p /tmp/chrome-combined
+          cp -a /tmp/rootfs/. /tmp/chrome-combined/
+          cp -a /tmp/chrome-runtime/. /tmp/chrome-combined/
+          lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome || true
+          echo "--- resolved library paths ---"
+          lddtree -l -R /tmp/chrome-combined /opt/google/chrome/chrome | sort -u || true
+          echo "--- missing libraries in dependency tree ---"
+          lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome 2>&1 | grep -E 'not found|No such file' || true
+          echo "--- downloaded package total ---"
+          du -sh /tmp/arm64-cache/archives
+          echo "--- extracted runtime total ---"
           du -sh /tmp/chrome-runtime
           echo "=== COMPLETE ==="
