@@ -53,7 +53,7 @@ jobs:
       - name: Build Wine Explorer module
         run: |
           cd /tmp/wine-build
-          make -j2 programs/explorer
+          make -C programs/explorer -j2
           find programs/explorer -maxdepth 2 -type f \( -name 'explorer.exe' -o -name 'explorer.exe.so' \) -print
           test -s programs/explorer/explorer.exe
           file programs/explorer/explorer.exe
