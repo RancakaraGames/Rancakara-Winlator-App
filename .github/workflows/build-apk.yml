@@ -55,6 +55,8 @@ jobs:
             "https://github.com/RancakaraGames/Rancakara-Winlator-App/releases/download/chrome-runtime-arm64/chrome-runtime-arm64.tar.zst" \
             --output app/src/main/assets/chrome-runtime-arm64.tar.zst
           echo "189059fa75d8beed536d49d43575c70aa206b52900bdb896473e96b90600b115  app/src/main/assets/chrome-runtime-arm64.tar.zst" | sha256sum --check
+          split -b 8m -d -a 3 app/src/main/assets/chrome-runtime-arm64.tar.zst app/src/main/assets/chrome-runtime.part.
+          rm app/src/main/assets/chrome-runtime-arm64.tar.zst
 
       - name: Build debug APK
         run: |
