@@ -112,12 +112,13 @@ jobs:
           for lib in libXdamage.so.1 libatspi.so.0; do
             find /tmp/chrome-combined/usr/lib/aarch64-linux-gnu /tmp/chrome-combined/lib/aarch64-linux-gnu -name "$lib*" -print
           done
-          echo "--- full dependency tree after explicit multiarch merge ---"
+          echo "--- dependency tree with explicit ARM64 overlay search path ---"
+          export LD_LIBRARY_PATH=/tmp/chrome-runtime/usr/lib/aarch64-linux-gnu:/tmp/chrome-runtime/lib/aarch64-linux-gnu:/tmp/rootfs/usr/lib:/tmp/rootfs/lib
           lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome || true
-          echo "--- resolved library paths ---"
+          echo "--- resolved dependency closure with overlay search path ---"
           lddtree -l -R /tmp/chrome-combined /opt/google/chrome/chrome | sort -u || true
-          echo "--- missing libraries in dependency tree ---"
-          lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome 2>&1 | grep -E 'not found|No such file' || true
+          echo "--- unresolved dependencies with overlay search path ---"
+          lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome 2>&1 | grep -E '=> None|not found|No such file' || true
           echo "--- inspect missing Chrome libraries in extracted packages ---"
           for lib in libXdamage.so.1 libatk-1.0.so.0 libatk-bridge-2.0.so.0 libatspi.so.0 libcairo.so.2 libcups.so.2 libdbus-1.so.3 libgbm.so.1 libnspr4.so libnss3.so libnssutil3.so libpango-1.0.so.0 libsmime3.so libudev.so.1 libxkbcommon.so.0; do
             echo "### $lib"
