@@ -28,7 +28,8 @@ jobs:
           echo "=== ROOTFS EXPLORER PATHS ===" | tee /tmp/report/wine-explorer-inspection.txt
           tar --zstd -tf "$ROOTFS" | grep -Ei '(^|/)explorer(\.exe|\.so)?$|explorer\.exe\.so$' | tee -a /tmp/report/wine-explorer-inspection.txt || true
           echo "=== PATCH ARCHIVE CONTENTS ===" | tee -a /tmp/report/wine-explorer-inspection.txt
-          tar --zstd -tf "$PATCHES" | tee -a /tmp/report/wine-explorer-inspection.txt | head -n 250
+          tar --zstd -tf "$PATCHES" > /tmp/patch-archive-list.txt
+          sed -n '1,250p' /tmp/patch-archive-list.txt | tee -a /tmp/report/wine-explorer-inspection.txt
           echo "=== EXTRACT ROOTFS ===" | tee -a /tmp/report/wine-explorer-inspection.txt
           tar --zstd -xf "$ROOTFS" -C /tmp/rootfs
           echo "=== EXPLORER FILES AND SYMLINKS ===" | tee -a /tmp/report/wine-explorer-inspection.txt
