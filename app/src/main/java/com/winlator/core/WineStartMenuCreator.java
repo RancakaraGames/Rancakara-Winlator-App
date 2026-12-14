@@ -121,6 +121,8 @@ public abstract class WineStartMenuCreator {
 
     public static void create(Context context, Container container) {
         File startMenuDir = container.getStartMenuDir();
+        File desktopDir = new File(container.getUserDir(), "Desktop");
+        desktopDir.mkdirs();
         File containerStartMenuFile = new File(container.getRootDir(), ".startmenu");
         removeOldMenu(containerStartMenuFile, startMenuDir);
         removeLegacyDuplicateDesktopEntries(desktopDir);
