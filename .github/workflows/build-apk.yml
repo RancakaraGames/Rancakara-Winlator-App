@@ -5,6 +5,15 @@ on:
   push:
     branches:
       - feature/arm64-linux-app-runtime
+    paths:
+      - app/**
+      - gradle/**
+      - build.gradle
+      - build.gradle.kts
+      - settings.gradle
+      - settings.gradle.kts
+      - gradle.properties
+      - gradlew
 
 permissions:
   contents: read
