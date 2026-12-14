@@ -176,8 +176,12 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
             +" --user-data-dir="+profileDir.getPath()
             +" --download-default-directory="+downloadDirectory.getPath();
 
-        pid = ProcessHelper.exec(command, envVars, chromeDir, terminationCallback);
-        if (pid <= 0) throw new IllegalStateException("Proses Chrome tidak bisa dimulai.");
+        final String[] startError = new String[1];
+        pid = ProcessHelper.exec(command, envVars, chromeDir, terminationCallback, error -> startError[0] = error);
+        if (pid <= 0) {
+            String detail = startError[0] == null ? "penyebab tidak diketahui" : startError[0];
+            throw new IllegalStateException("Proses Chrome gagal dimulai: " + detail);
+        }
     }
 
     private void showProgress(Context context) {
