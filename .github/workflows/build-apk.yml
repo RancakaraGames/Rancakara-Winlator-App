@@ -39,6 +39,9 @@ jobs:
           mkdir -p /tmp/wine-explorer-artifact app/src/main/assets
           # Wait for the Explorer build from this exact commit; never fall back
           # to an older successful artifact.
+          git fetch origin "$GITHUB_REF_NAME"
+          TARGET_SHA="$(git rev-parse FETCH_HEAD)"
+          echo "Waiting for Wine Explorer artifact for branch tip $TARGET_SHA"
           EXPLORER_RUN_ID=""
           for attempt in $(seq 1 45); do
             RUNS="$(gh run list \
@@ -47,10 +50,10 @@ jobs:
               --branch "${GITHUB_REF_NAME}" \
               --limit 20 \
               --json databaseId,headSha,status,conclusion)"
-            EXPLORER_RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" \
+            EXPLORER_RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$TARGET_SHA" \
               '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")][0].databaseId // empty')"
             if [ -n "$EXPLORER_RUN_ID" ]; then break; fi
-            FAILED="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" \
+            FAILED="$(printf '%s' "$RUNS" | jq -r --arg sha "$TARGET_SHA" \
               '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion != "success")][0].conclusion // empty')"
             if [ -n "$FAILED" ]; then
               echo "::error::Wine Explorer build for this commit finished with: $FAILED"
