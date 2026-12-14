@@ -68,30 +68,15 @@ public abstract class WineStartMenuCreator {
         }
     }
 
-    private static void createDesktopEntry(File desktopDir, String name, String targetPath, String iconLocation) {
-        File outputFile = new File(desktopDir, name+".lnk");
-        if (outputFile.isFile()) return;
-
-        MSLink.LinkInfo linkInfo = new MSLink.LinkInfo();
-        linkInfo.targetPath = targetPath;
-        linkInfo.iconLocation = iconLocation;
-        MSLink.createFile(linkInfo, outputFile);
-    }
-
-    private static void createDesktopEntries(Container container) {
-        File desktopDir = new File(container.getUserDir(), "Desktop");
-        if (!desktopDir.isDirectory()) desktopDir.mkdirs();
-
-        createDesktopEntry(desktopDir, "This PC", "C:/windows/wfm.exe", "shell32.dll");
-        createDesktopEntry(desktopDir, "File Explorer", "C:/windows/wfm.exe", "shell32.dll");
-        createDesktopEntry(desktopDir, "Notepad", "C:/windows/notepad.exe", "C:/windows/notepad.exe");
-        createDesktopEntry(desktopDir, "Command Prompt", "C:/windows/system32/cmd.exe", "C:/windows/system32/cmd.exe");
-        createDesktopEntry(desktopDir, "Task Manager", "C:/windows/system32/taskmgr.exe", "C:/windows/system32/taskmgr.exe");
-        createDesktopEntry(desktopDir, "Registry Editor", "C:/windows/regedit.exe", "C:/windows/regedit.exe");
-        createDesktopEntry(desktopDir, "Wine Configuration", "C:/windows/system32/winecfg.exe", "C:/windows/system32/winecfg.exe");
-        createDesktopEntry(desktopDir, "Internet Explorer", "C:/windows/system32/iexplore.exe", "C:/windows/system32/iexplore.exe");
-        createDesktopEntry(desktopDir, "7-Zip File Manager", "Z:/opt/apps/7-Zip/7zFM.exe", "Z:/opt/apps/7-Zip/7zFM.exe");
-        createDesktopEntry(desktopDir, "WineMine", "C:/windows/system32/winemine.exe", "C:/windows/system32/winemine.exe");
+    private static void removeLegacyDuplicateDesktopEntries(File desktopDir) {
+        // These names were created separately even though equivalent Start Menu
+        // shortcuts are synchronized onto the desktop.
+        String[] duplicates = {
+            "File Explorer.lnk",
+            "Computer.lnk",
+            "7-Zip File Manager.lnk"
+        };
+        for (String name : duplicates) new File(desktopDir, name).delete();
     }
 
     private static void copyShortcut(File source, File destination) {
@@ -138,7 +123,7 @@ public abstract class WineStartMenuCreator {
         File startMenuDir = container.getStartMenuDir();
         File containerStartMenuFile = new File(container.getRootDir(), ".startmenu");
         removeOldMenu(containerStartMenuFile, startMenuDir);
-        createDesktopEntries(container);
+        removeLegacyDuplicateDesktopEntries(desktopDir);
 
         try {
             JSONArray data = new JSONArray(FileUtils.readString(context, "wine_startmenu.json"));
