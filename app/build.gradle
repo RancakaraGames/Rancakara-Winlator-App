@@ -23,6 +23,10 @@ android {
         }
     }
 
+    aaptOptions {
+        noCompress 'zst'
+    }
+
     lintOptions {
         checkReleaseBuilds false
     }
