@@ -77,7 +77,11 @@ public abstract class RootFSInstaller {
                     File patchedExplorer = new File(
                         rootDir, "opt/wine/lib/wine/x86_64-windows/explorer.exe"
                     );
-                    success = patchedExplorer.isFile() && patchedExplorer.length() > 0;
+                    File patchedExplorerUnix = new File(
+                        rootDir, "opt/wine/lib/wine/x86_64-unix/explorer.exe.so"
+                    );
+                    success = patchedExplorer.isFile() && patchedExplorer.length() > 0
+                        && patchedExplorerUnix.isFile() && patchedExplorerUnix.length() > 0;
                 }
             }
 
