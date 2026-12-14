@@ -37,8 +37,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/wine-explorer-artifact app/src/main/assets
-          # Always wait for the newest Explorer workflow run on this branch.
-          # A failed run must never fall back to an older artifact.
+          # Use the latest completed successful Explorer build on this branch.
+          # Explorer only rebuilds when its own source/workflow changes, so its
+          # commit SHA may differ from this APK workflow's commit. Never use a
+          # failed or stale fallback when the newest Explorer run has failed.
           EXPLORER_RUN_ID=""
           RUN_STATUS=""
           RUN_CONCLUSION=""
