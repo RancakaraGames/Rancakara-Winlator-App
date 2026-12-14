@@ -113,7 +113,7 @@ jobs:
             find /tmp/chrome-combined/usr/lib/aarch64-linux-gnu /tmp/chrome-combined/lib/aarch64-linux-gnu -name "$lib*" -print
           done
           echo "--- dependency tree with explicit ARM64 overlay search path ---"
-          export LD_LIBRARY_PATH=/tmp/chrome-runtime/usr/lib/aarch64-linux-gnu:/tmp/chrome-runtime/lib/aarch64-linux-gnu:/tmp/rootfs/usr/lib:/tmp/rootfs/lib
+          export LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib:/lib
           lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome || true
           echo "--- resolved dependency closure with overlay search path ---"
           lddtree -l -R /tmp/chrome-combined /opt/google/chrome/chrome | sort -u || true
