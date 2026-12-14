@@ -27,7 +27,7 @@ import java.security.MessageDigest;
 
 public class NativeProgramLauncherComponent extends EnvironmentComponent {
     private static final String RUNTIME_URL = "https://github.com/RancakaraGames/Rancakara-Winlator-App/releases/download/chrome-runtime-arm64/chrome-runtime-arm64.tar.zst";
-    private static final String CHECKSUM_URL = RUNTIME_URL + ".sha256";
+    private static final String RUNTIME_SHA256 = "189059fa75d8beed536d49d43575c70aa206b52900bdb896473e96b90600b115";
 
     private final EnvVars envVars = new EnvVars();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -77,12 +77,13 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
         File staging = new File(filesDir, "chrome-runtime-staging");
         showProgress(context);
 
-        String expectedHash = downloadText(CHECKSUM_URL).trim().split("\\s+")[0].toLowerCase();
-        if (!expectedHash.matches("[0-9a-f]{64}")) throw new IllegalStateException("Checksum runtime tidak valid.");
+        if (filesDir.getUsableSpace() < 750L * 1024L * 1024L) {
+            throw new IllegalStateException("Sediakan ruang kosong minimal 750 MB untuk memasang Chrome.");
+        }
 
         downloadArchive(archive);
         String actualHash = sha256(archive);
-        if (!expectedHash.equals(actualHash)) {
+        if (!RUNTIME_SHA256.equals(actualHash)) {
             archive.delete();
             throw new IllegalStateException("Verifikasi checksum runtime gagal.");
         }
@@ -96,24 +97,6 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
         if (!staging.renameTo(runtimeDir)) throw new IllegalStateException("Tidak bisa memasang folder runtime Chrome.");
         archive.delete();
         hideProgress();
-    }
-
-    private String downloadText(String address) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection)new URL(address).openConnection();
-        connection.setConnectTimeout(20000);
-        connection.setReadTimeout(30000);
-        connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "Rancakara-Winlator");
-        try (InputStream input = connection.getInputStream();
-             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[1024];
-            int count;
-            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-            return output.toString("UTF-8");
-        }
-        finally {
-            connection.disconnect();
-        }
     }
 
     private void downloadArchive(File destination) throws Exception {
