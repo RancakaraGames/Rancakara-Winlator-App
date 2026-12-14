@@ -50,4 +50,24 @@ jobs:
           readelf -d "$CHROME" | grep NEEDED || true
           echo "--- required GLIBC versions ---"
           readelf --version-info "$CHROME" | grep -oE "GLIBC_[0-9.]+" | sort -Vu | tail -n 12 || true
+          echo "=== ROOTFS GLIBC VERSION ==="
+          tar --zstd -xOf "$A" ./usr/lib/libc.so.6 > /tmp/rootfs-libc.so.6
+          readelf --version-info /tmp/rootfs-libc.so.6 | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 12
+          echo "=== EXTRACT ROOTFS FOR CHROME DEPENDENCY CHECK ==="
+          mkdir -p /tmp/rootfs
+          tar --zstd -xf "$A" -C /tmp/rootfs
+          echo "--- Chrome direct dependency resolution against existing RootFS and Chrome bundle ---"
+          while read -r lib; do
+            [ -n "$lib" ] || continue
+            found=0
+            for base in /tmp/rootfs/usr/lib /tmp/rootfs/lib /tmp/chrome-arm64/opt/google/chrome; do
+              if find "$base" -name "$lib" -print -quit 2>/dev/null | grep -q .; then
+                found=1
+                break
+              fi
+            done
+            if [ "$found" -eq 1 ]; then echo "FOUND   $lib"; else echo "MISSING $lib"; fi
+          done < <(readelf -d "$CHROME" | sed -n 's/.*Shared library: \[\(.*\)\].*/\1/p' | sort -u)
+          echo "--- Existing RootFS candidate libraries ---"
+          find /tmp/rootfs/usr/lib /tmp/rootfs/lib -type f -o -type l 2>/dev/null | grep -E '/(lib(gtk|nss|nspr|gbm|atk|atspi|cairo|pango|X11|xcb|asound|cups|dbus|udev|vulkan|glib|gobject|gio|expat|gcc_s|stdc\+\+)\\.so|ld-linux)' | head -n 180 || true
           echo "=== COMPLETE ==="
