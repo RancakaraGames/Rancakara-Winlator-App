@@ -26,9 +26,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class RootFSInstaller {
-    public static final byte LATEST_VERSION = 24; // TODO increment it on rootfs update
+    public static final byte LATEST_VERSION = 25; // Explorer desktop launcher layout update
     public static final byte UPDATE_WINEPREFIX_VERSION = 16; // set it if main wine version change
     public static final String FILENAME = "rootfs.tzst";
+    private static final String EXPLORER_DESKTOP_PATCH = "wine-explorer-10.10-vertical.tar.zst";
 
     private static void resetContainerRFSVersions(Context context) {
         ContainerManager manager = new ContainerManager(context);
@@ -66,6 +67,13 @@ public abstract class RootFSInstaller {
                 }
                 return file;
             });
+
+            if (success) {
+                // Apply the patched Wine Explorer after the base RootFS has been extracted.
+                success = TarCompressorUtils.extract(
+                    TarCompressorUtils.Type.ZSTD, activity, EXPLORER_DESKTOP_PATCH, rootDir
+                );
+            }
 
             if (success) {
                 rootFS.createRFSVersionFile(LATEST_VERSION);
