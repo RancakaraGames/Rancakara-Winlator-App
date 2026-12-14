@@ -38,4 +38,16 @@ jobs:
           tar --zstd -tf "$P" | grep -Ei 'x86_64-linux-gnu|ld-linux|libc\.so|libgtk|libnss3|libgbm|libatk|libxkbcommon|libXdamage|libXtst|libXss|libpango|libcairo|libcups|libdbus|libwayland|libEGL|libGL|libvulkan|libstdc|libgcc_s' | head -n 160 || true
           echo "=== BOX64 ARCHIVE CONTENTS ==="
           tar --zstd -tf "$B"
+          echo "=== OFFICIAL CHROME ARM64 PACKAGE ==="
+          curl -fL --retry 3 https://dl.google.com/linux/direct/google-chrome-stable_current_arm64.deb -o /tmp/google-chrome-arm64.deb
+          dpkg-deb -f /tmp/google-chrome-arm64.deb Package Version Architecture Depends
+          mkdir -p /tmp/chrome-arm64
+          dpkg-deb -x /tmp/google-chrome-arm64.deb /tmp/chrome-arm64
+          CHROME=/tmp/chrome-arm64/opt/google/chrome/chrome
+          file "$CHROME"
+          readelf -h "$CHROME" | grep -E "Class:|Data:|Machine:"
+          echo "--- direct dependencies ---"
+          readelf -d "$CHROME" | grep NEEDED || true
+          echo "--- required GLIBC versions ---"
+          readelf --version-info "$CHROME" | grep -oE "GLIBC_[0-9.]+" | sort -Vu | tail -n 12 || true
           echo "=== COMPLETE ==="
