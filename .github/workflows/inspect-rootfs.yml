@@ -70,4 +70,37 @@ jobs:
           done < <(readelf -d "$CHROME" | sed -n 's/.*Shared library: \[\(.*\)\].*/\1/p' | sort -u)
           echo "--- Existing RootFS candidate libraries ---"
           find /tmp/rootfs/usr/lib /tmp/rootfs/lib -type f -o -type l 2>/dev/null | grep -E '/(lib(gtk|nss|nspr|gbm|atk|atspi|cairo|pango|X11|xcb|asound|cups|dbus|udev|vulkan|glib|gobject|gio|expat|gcc_s|stdc\+\+)\\.so|ld-linux)' | head -n 180 || true
+          echo "=== RESOLVE FULL CHROME ARM64 DEPENDENCY SET FROM UBUNTU 24.04 ==="
+          sudo apt-get install -y pax-utils
+          mkdir -p /tmp/arm64-lists/partial /tmp/arm64-cache/archives/partial /tmp/chrome-runtime
+          : > /tmp/arm64-status
+          cat > /tmp/arm64.list <<'EOF'
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports noble main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports noble-updates main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports noble-security main universe
+          EOF
+          APT_OPTS=(
+            -o Dir::Etc::sourcelist=/tmp/arm64.list
+            -o Dir::Etc::sourceparts=-
+            -o APT::Architecture=arm64
+            -o APT::Architectures=arm64
+            -o Dir::State::status=/tmp/arm64-status
+            -o Dir::State::lists=/tmp/arm64-lists
+            -o Dir::Cache::archives=/tmp/arm64-cache/archives
+            -o APT::Get::List-Cleanup=0
+          )
+          sudo apt-get "${APT_OPTS[@]}" update
+          sudo apt-get "${APT_OPTS[@]}" --download-only --no-install-recommends install -y /tmp/google-chrome-arm64.deb
+          echo "--- downloaded dependency packages ---"
+          find /tmp/arm64-cache/archives -maxdepth 1 -name '*.deb' -printf '%f %s bytes\\n' | sort
+          cp /tmp/google-chrome-arm64.deb /tmp/chrome-runtime/google-chrome-arm64.deb
+          for deb in /tmp/arm64-cache/archives/*.deb; do
+            [ -f "$deb" ] || continue
+            dpkg-deb -x "$deb" /tmp/chrome-runtime
+          done
+          dpkg-deb -x /tmp/google-chrome-arm64.deb /tmp/chrome-runtime
+          echo "--- dependency tree using isolated ARM64 runtime root ---"
+          lddtree -a -R /tmp/chrome-runtime /tmp/chrome-runtime/opt/google/chrome/chrome || true
+          echo "--- runtime size ---"
+          du -sh /tmp/chrome-runtime
           echo "=== COMPLETE ==="
