@@ -68,15 +68,20 @@ public abstract class ProcessHelper {
     }
 
     public static int exec(String command, EnvVars envVars, File workingDir, Callback<Integer> terminationCallback) {
+        return exec(command, envVars, workingDir, terminationCallback, null);
+    }
+
+    public static int exec(String command, EnvVars envVars, File workingDir, Callback<Integer> terminationCallback, Callback<String> errorCallback) {
         int pid = -1;
+        java.lang.Process process = null;
         try {
             ProcessBuilder processBuilder = (new ProcessBuilder(splitCommand(command))).directory(workingDir);
             if (debugCallbacks.isEmpty()) processBuilder.redirectOutput(new File("/dev/null")).redirectErrorStream(true);
 
             Map<String, String> environment = processBuilder.environment();
-            for (String name : envVars) environment.put(name, envVars.get(name));
+            if (envVars != null) for (String name : envVars) environment.put(name, envVars.get(name));
 
-            java.lang.Process process = processBuilder.start();
+            process = processBuilder.start();
             Field pidField = process.getClass().getDeclaredField("pid");
             pidField.setAccessible(true);
             pid = pidField.getInt(process);
@@ -89,7 +94,13 @@ public abstract class ProcessHelper {
 
             if (terminationCallback != null) createWaitForThread(process, terminationCallback);
         }
-        catch (Exception e) {}
+        catch (Exception e) {
+            if (process != null) process.destroy();
+            if (errorCallback != null) {
+                String detail = e.getMessage();
+                errorCallback.call(e.getClass().getSimpleName() + (detail == null || detail.isEmpty() ? "" : ": " + detail));
+            }
+        }
         return pid;
     }
 
