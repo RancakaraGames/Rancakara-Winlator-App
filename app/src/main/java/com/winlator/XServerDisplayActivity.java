@@ -825,31 +825,28 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         rootView.addView(scroll, params);
     }
 
+    // Add only quick actions over the existing Wine/Windows taskbar.
+    // Do not draw a second taskbar or a duplicate Start button.
     private void createDesktopTaskbar(FrameLayout rootView) {
-        LinearLayout taskbar = new LinearLayout(this);
-        taskbar.setOrientation(LinearLayout.HORIZONTAL);
-        taskbar.setGravity(Gravity.CENTER_VERTICAL);
-        taskbar.setPadding(dp(6), 0, dp(6), 0);
-        taskbar.setBackgroundColor(0xe51b2430);
-        taskbar.setElevation(dp(10));
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setPadding(dp(3), 0, dp(3), 0);
+        actions.setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(48), Gravity.BOTTOM);
-        rootView.addView(taskbar, params);
+            FrameLayout.LayoutParams.WRAP_CONTENT, dp(48), Gravity.BOTTOM | Gravity.END);
+        params.setMargins(0, 0, dp(8), 0);
+        rootView.addView(actions, params);
 
-        TextView startButton = createTaskbarButton("⊞  Start", taskbar, true);
-        startButton.setOnClickListener(view -> showDesktopStartMenu(startButton));
-
-        TextView explorerButton = createTaskbarButton("Explorer", taskbar, false);
+        TextView explorerButton = createTaskbarButton("Explorer", actions, false);
         explorerButton.setOnClickListener(view -> launchDesktopProgram("C:\\windows\\wfm.exe"));
 
-        TextView notepadButton = createTaskbarButton("Notepad", taskbar, false);
+        TextView notepadButton = createTaskbarButton("Notepad", actions, false);
         notepadButton.setOnClickListener(view -> launchDesktopProgram("C:\\windows\\notepad.exe"));
 
-        View spacer = new View(this);
-        taskbar.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
-
-        TextView controlsButton = createTaskbarButton("⋮", taskbar, false);
+        TextView controlsButton = createTaskbarButton("⋮", actions, false);
+        controlsButton.setContentDescription("Winlator controls");
         controlsButton.setOnClickListener(view -> {
             if (!drawerLayout.isDrawerOpen(GravityCompat.START)) drawerLayout.openDrawer(GravityCompat.START);
         });
