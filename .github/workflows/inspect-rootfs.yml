@@ -109,7 +109,7 @@ jobs:
           echo "--- missing libraries in dependency tree ---"
           lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome 2>&1 | grep -E 'not found|No such file' || true
           echo "--- downloaded package total ---"
-          du -sh /tmp/arm64-cache/archives
+          sudo du -sh /tmp/arm64-cache/archives
           echo "--- extracted runtime total ---"
-          du -sh /tmp/chrome-runtime
+          sudo du -sh /tmp/chrome-runtime
           echo "=== COMPLETE ==="
