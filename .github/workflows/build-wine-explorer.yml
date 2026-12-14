@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-explorer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 76
     steps:
       - uses: actions/checkout@v4
       - name: Install Wine cross-build dependencies
