@@ -27,10 +27,8 @@ jobs:
 
           source = Path("/tmp/wine/programs/explorer/desktop.c")
           text = source.read_text()
-          old = """    launchers_per_row = desktop_width / launcher_size;
-              if (!launchers_per_row) launchers_per_row = 1;"""
-          new = """    /* Keep desktop launchers in a single vertical column. */
-              launchers_per_row = 1;"""
+          old = "    launchers_per_row = desktop_width / launcher_size;\\n    if (!launchers_per_row) launchers_per_row = 1;"
+          new = "    /* Keep desktop launchers in a single vertical column. */\\n    launchers_per_row = 1;"
 
           count = text.count(old)
           if count != 1:
