@@ -37,7 +37,33 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/wine-explorer-artifact app/src/main/assets
-          gh run download 49360464296 \
+          # Wait for the Explorer build from this exact commit; never fall back
+          # to an older successful artifact.
+          EXPLORER_RUN_ID=""
+          for attempt in $(seq 1 45); do
+            RUNS="$(gh run list \
+              --repo RancakaraGames/Rancakara-Winlator-App \
+              --workflow build-wine-explorer.yml \
+              --branch "${GITHUB_REF_NAME}" \
+              --limit 20 \
+              --json databaseId,headSha,status,conclusion)"
+            EXPLORER_RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" \
+              '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")][0].databaseId // empty')"
+            if [ -n "$EXPLORER_RUN_ID" ]; then break; fi
+            FAILED="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" \
+              '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion != "success")][0].conclusion // empty')"
+            if [ -n "$FAILED" ]; then
+              echo "::error::Wine Explorer build for this commit finished with: $FAILED"
+              exit 1
+            fi
+            echo "Waiting for Wine Explorer build for $GITHUB_SHA (attempt $attempt/45)..."
+            sleep 60
+          done
+          if [ -z "$EXPLORER_RUN_ID" ]; then
+            echo "::error::No successful Wine Explorer build for this exact commit was found."
+            exit 1
+          fi
+          gh run download "$EXPLORER_RUN_ID" \
             --repo RancakaraGames/Rancakara-Winlator-App \
             --name wine-explorer-10.10-vertical \
             --dir /tmp/wine-explorer-artifact
