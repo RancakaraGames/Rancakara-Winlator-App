@@ -644,7 +644,6 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         rootView.addView(inputControlsView);
 
         if (container != null && shortcut == null && !getIntent().hasExtra("exec_path") && !isNativeProgram()) {
-            createDesktopTaskbar(rootView);
         }
 
         if (container != null && container.getHUDMode() != FrameRating.Mode.DISABLED.ordinal()) {
@@ -753,33 +752,6 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             return true;
         });
         popupMenu.show();
-    }
-
-    // Add only quick actions over the existing Wine/Windows taskbar.
-    // Do not draw a second taskbar or a duplicate Start button.
-    private void createDesktopTaskbar(FrameLayout rootView) {
-        LinearLayout actions = new LinearLayout(this);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        actions.setPadding(dp(3), 0, dp(3), 0);
-        actions.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT, dp(48), Gravity.BOTTOM | Gravity.END);
-        params.setMargins(0, 0, dp(8), 0);
-        rootView.addView(actions, params);
-
-        TextView explorerButton = createTaskbarButton("Explorer", actions, false);
-        explorerButton.setOnClickListener(view -> launchDesktopProgram("C:\\windows\\wfm.exe"));
-
-        TextView notepadButton = createTaskbarButton("Notepad", actions, false);
-        notepadButton.setOnClickListener(view -> launchDesktopProgram("C:\\windows\\notepad.exe"));
-
-        TextView controlsButton = createTaskbarButton("⋮", actions, false);
-        controlsButton.setContentDescription("Winlator controls");
-        controlsButton.setOnClickListener(view -> {
-            if (!drawerLayout.isDrawerOpen(GravityCompat.START)) drawerLayout.openDrawer(GravityCompat.START);
-        });
     }
 
     private void showInputControlsDialog() {
