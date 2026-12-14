@@ -1,0 +1,41 @@
+name: Check Chrome ARM64 compatibility
+on:
+  push:
+    branches:
+      - feature/arm64-linux-app-runtime
+    paths:
+      - .github/workflows/check-chrome-arm64.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install inspection tools
+        run: sudo apt-get update && sudo apt-get install -y zstd binutils
+      - name: Inspect official Chrome ARM64 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://dl.google.com/linux/direct/google-chrome-stable_current_arm64.deb"
+          curl -fL --retry 3 "$URL" -o /tmp/google-chrome-arm64.deb
+          echo "=== PACKAGE SIZE AND CONTROL ==="
+          du -h /tmp/google-chrome-arm64.deb
+          dpkg-deb -f /tmp/google-chrome-arm64.deb Package Version Architecture Depends
+          mkdir -p /tmp/chrome
+          dpkg-deb -x /tmp/google-chrome-arm64.deb /tmp/chrome
+          CHROME=/tmp/chrome/opt/google/chrome/chrome
+          test -s "$CHROME"
+          echo "=== CHROME ELF ARCHITECTURE ==="
+          file "$CHROME"
+          readelf -h "$CHROME" | grep -E 'Class:|Data:|Machine:'
+          echo "=== DIRECT SHARED LIBRARY DEPENDENCIES ==="
+          readelf -d "$CHROME" | grep NEEDED || true
+          echo "=== REQUIRED GLIBC SYMBOL VERSIONS ==="
+          readelf --version-info "$CHROME" | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 12 || true
+          echo "=== ROOTFS EXISTING LIBRARIES ==="
+          tar --zstd -tf app/src/main/assets/rootfs.tzst | grep -E '^\./usr/lib/[^/]+\.so(\.|$)|^\./usr/lib/[^/]+\.so$' | sed 's#^./usr/lib/##' | sort | head -n 240
+          echo "=== COMPLETE ==="
