@@ -142,4 +142,40 @@ jobs:
           sudo du -sh /tmp/arm64-cache/archives
           echo "--- extracted runtime total ---"
           sudo du -sh /tmp/chrome-runtime
+          echo "--- build minimal Chrome runtime overlay from dependency closure ---"
+          SLIM=/tmp/chrome-slim
+          mkdir -p "$SLIM/usr/lib" "$SLIM/opt/google"
+          cp -a /tmp/chrome-runtime/opt/google/chrome "$SLIM/opt/google/"
+          lddtree -l -R /tmp/chrome-combined /opt/google/chrome/chrome | sort -u > /tmp/chrome-closure.txt
+          : > /tmp/chrome-missing-runtime-libs.txt
+          while IFS= read -r resolved; do
+            [ -n "$resolved" ] || continue
+            case "$resolved" in
+              /tmp/chrome-combined/opt/google/chrome/*) continue ;;
+            esac
+            name="$(basename "$resolved")"
+            if find /tmp/rootfs/usr/lib -name "$name" -print -quit 2>/dev/null | grep -q .; then
+              continue
+            fi
+            source="$(find /tmp/chrome-runtime/usr /tmp/chrome-runtime/lib -name "$name" -print -quit 2>/dev/null || true)"
+            if [ -n "$source" ]; then
+              cp -L "$source" "$SLIM/usr/lib/$name"
+            else
+              echo "$name" >> /tmp/chrome-missing-runtime-libs.txt
+            fi
+          done < /tmp/chrome-closure.txt
+          echo "--- closure entries and libraries copied into slim overlay ---"
+          wc -l /tmp/chrome-closure.txt
+          find "$SLIM/usr/lib" -maxdepth 1 -type f | wc -l
+          if [ -s /tmp/chrome-missing-runtime-libs.txt ]; then
+            echo "ERROR: missing libraries from minimal overlay:"
+            cat /tmp/chrome-missing-runtime-libs.txt
+            exit 1
+          fi
+          echo "--- minimal runtime component sizes ---"
+          du -sh "$SLIM/opt/google/chrome" "$SLIM/usr/lib" "$SLIM"
+          echo "--- archive minimal Chrome runtime ---"
+          tar --zstd -cf /tmp/chrome-runtime-arm64.tar.zst -C "$SLIM" .
+          ls -lh /tmp/chrome-runtime-arm64.tar.zst
+          sha256sum /tmp/chrome-runtime-arm64.tar.zst
           echo "=== COMPLETE ==="
