@@ -1,0 +1,55 @@
+name: Build patched Wine Explorer 10.10
+on:
+  push:
+    branches:
+      - feature/arm64-linux-app-runtime
+    paths:
+      - .github/workflows/build-wine-explorer.yml
+      - patches/wine-10.10-desktop-icons-vertical.patch
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-explorer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Wine cross-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-mingw-w64-x86-64 gcc-mingw-w64-i686             flex bison pkg-config python3 git gettext perl             libx11-dev libxext-dev libfreetype-dev libfontconfig1-dev             libxml2-dev libxslt1-dev libjpeg-dev libpng-dev libtiff-dev             libgl-dev libvulkan-dev libasound2-dev libpulse-dev
+      - name: Fetch matching Wine source
+        run: |
+          git clone --depth 1 --branch wine-10.10 https://github.com/wine-mirror/wine.git /tmp/wine
+          cd /tmp/wine
+          git apply "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
+      - name: Configure Wine cross build
+        run: |
+          mkdir /tmp/wine-build
+          cd /tmp/wine-build
+          /tmp/wine/configure --enable-win64 --without-x --without-wayland             --without-freetype --without-fontconfig --without-pulse --without-alsa             --without-gstreamer --without-vulkan --without-opengl --without-cups             --without-dbus --without-udev --without-sane --without-capi             --without-ldap --without-krb5 --without-oss --without-pcap             --without-usb --without-netapi
+      - name: Build Wine Explorer module
+        run: |
+          cd /tmp/wine-build
+          make -j2 programs/explorer
+          find programs/explorer -maxdepth 2 -type f \( -name 'explorer.exe' -o -name 'explorer.exe.so' \) -print
+          test -s programs/explorer/explorer.exe
+          file programs/explorer/explorer.exe
+          objdump -f programs/explorer/explorer.exe
+      - name: Package patched Explorer payload
+        run: |
+          mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-windows
+          cp /tmp/wine-build/programs/explorer/explorer.exe /tmp/payload/opt/wine/lib/wine/x86_64-windows/
+          if [ -f /tmp/wine-build/programs/explorer/explorer.exe.so ]; then
+            mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-unix
+            cp /tmp/wine-build/programs/explorer/explorer.exe.so /tmp/payload/opt/wine/lib/wine/x86_64-unix/
+          fi
+          tar --zstd -cf /tmp/wine-explorer-10.10-vertical.tar.zst -C /tmp/payload .
+          sha256sum /tmp/wine-explorer-10.10-vertical.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wine-explorer-10.10-vertical
+          path: /tmp/wine-explorer-10.10-vertical.tar.zst
+          if-no-files-found: error
+          retention-days: 14
