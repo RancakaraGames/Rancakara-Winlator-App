@@ -16,6 +16,7 @@ on:
       - gradlew
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -27,6 +28,25 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Bundle patched Wine Explorer desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wine-explorer-artifact app/src/main/assets
+          gh run download 49360464296 \
+            --repo RancakaraGames/Rancakara-Winlator-App \
+            --name wine-explorer-10.10-vertical \
+            --dir /tmp/wine-explorer-artifact
+          PAYLOAD="$(find /tmp/wine-explorer-artifact -type f -name 'wine-explorer-10.10-vertical.tar.zst' -print -quit)"
+          if [ -z "$PAYLOAD" ] || [ ! -s "$PAYLOAD" ]; then
+            echo "::error::Patched Wine Explorer payload was not found in the successful Actions artifact."
+            exit 1
+          fi
+          cp "$PAYLOAD" app/src/main/assets/wine-explorer-10.10-vertical.tar.zst
+          sha256sum app/src/main/assets/wine-explorer-10.10-vertical.tar.zst
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
