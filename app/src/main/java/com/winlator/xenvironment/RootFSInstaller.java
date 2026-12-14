@@ -73,6 +73,12 @@ public abstract class RootFSInstaller {
                 success = TarCompressorUtils.extract(
                     TarCompressorUtils.Type.ZSTD, activity, EXPLORER_DESKTOP_PATCH, rootDir
                 );
+                if (success) {
+                    File patchedExplorer = new File(
+                        rootDir, "opt/wine/lib/wine/x86_64-windows/explorer.exe"
+                    );
+                    success = patchedExplorer.isFile() && patchedExplorer.length() > 0;
+                }
             }
 
             if (success) {
