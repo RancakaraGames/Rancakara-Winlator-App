@@ -15,29 +15,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install archive tools
-        run: sudo apt-get update && sudo apt-get install -y zstd
-      - name: Inspect RootFS, patches and Box64 payloads
+        run: sudo apt-get update && sudo apt-get install -y zstd file
+      - name: Inspect architecture and runtime payloads
         shell: bash
         run: |
           set -euo pipefail
-          inspect_archive() {
-            local archive="$1"
-            echo "===== $archive ====="
-            if [ ! -s "$archive" ]; then echo "MISSING"; return; fi
-            du -h "$archive"
-            local listing
-            listing="$(mktemp)"
-            tar --zstd -tf "$archive" > "$listing"
-            echo "entries: $(wc -l < "$listing")"
-            echo "--- x86-64 runtime / glibc / browser libraries ---"
-            grep -Ei 'x86_64|ld-linux|ld-[0-9]|libc\.so|libpthread|libdl\.so|libm\.so|libresolv|libutil|libgtk|libnss3|libgbm|libatk|libxkbcommon|libXdamage|libXtst|libXss|libpango|libcairo|libcups|libdbus|libwayland|libEGL|libGL|libvulkan|libstdc|libgcc_s' "$listing" | head -n 220 || true
-            echo "--- package manager / shell ---"
-            grep -Ei '(^|/)(apt|apt-get|dpkg|rpm|pacman|bash|sh)$|var/lib/dpkg/status' "$listing" | head -n 80 || true
-            rm -f "$listing"
-          }
-          inspect_archive app/src/main/assets/rootfs.tzst
-          inspect_archive app/src/main/assets/rootfs_patches.tzst
-          for archive in app/src/main/assets/box64/*.tzst; do
-            inspect_archive "$archive"
+          A=app/src/main/assets/rootfs.tzst
+          P=app/src/main/assets/rootfs_patches.tzst
+          B=app/src/main/assets/box64/box64-0.4.4.tzst
+          echo "=== X86-64 LIBRARY DIRECTORY ==="
+          tar --zstd -tf "$A" | grep -E '^\./usr/lib/x86_64-linux-gnu/' | head -n 250 || true
+          echo "=== ROOTFS NATIVE C LIBC / LOADER ARCHITECTURE ==="
+          for path in ./usr/lib/libc.so.6 ./usr/lib/ld-linux-aarch64.so.1; do
+            echo "--- $path ---"
+            tar --zstd -xOf "$A" "$path" > /tmp/probe.bin
+            file /tmp/probe.bin
+            readelf -h /tmp/probe.bin | grep -E 'Class:|Data:|Machine:'
           done
-          echo "===== INSPECTION COMPLETE ====="
+          echo "=== WINE LAUNCHER CANDIDATES ==="
+          tar --zstd -tf "$A" | grep -E '^\./(opt/wine|opt/installed-wine|usr/local/bin)/.*(/wine$|/wine64$|/wine-preloader$|/wine64-preloader$|/wineboot$|/winecfg$)' | head -n 100 || true
+          echo "=== PATCH ARCHIVE X86-64 LIBRARIES ==="
+          tar --zstd -tf "$P" | grep -Ei 'x86_64-linux-gnu|ld-linux|libc\.so|libgtk|libnss3|libgbm|libatk|libxkbcommon|libXdamage|libXtst|libXss|libpango|libcairo|libcups|libdbus|libwayland|libEGL|libGL|libvulkan|libstdc|libgcc_s' | head -n 160 || true
+          echo "=== BOX64 ARCHIVE CONTENTS ==="
+          tar --zstd -tf "$B"
+          echo "=== COMPLETE ==="
