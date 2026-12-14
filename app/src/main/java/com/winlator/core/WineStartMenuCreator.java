@@ -125,7 +125,7 @@ public abstract class WineStartMenuCreator {
         }
     }
 
-    private static void syncInstalledAppShortcuts(Container container) {
+    public static void syncInstalledAppShortcuts(Container container) {
         File desktopDir = new File(container.getUserDir(), "Desktop");
         File commonPrograms = new File(container.getStartMenuDir(), "Programs");
         File userPrograms = new File(container.getUserDir(), "Start Menu/Programs");
