@@ -24,7 +24,7 @@ android {
     }
 
     aaptOptions {
-        noCompress 'zst'
+        noCompress 'zst', 'part'
     }
 
     lintOptions {
