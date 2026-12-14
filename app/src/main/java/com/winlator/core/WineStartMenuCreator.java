@@ -10,6 +10,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 public abstract class WineStartMenuCreator {
     private static int parseShowCommand(String value) {
@@ -91,6 +94,46 @@ public abstract class WineStartMenuCreator {
         createDesktopEntry(desktopDir, "WineMine", "C:/windows/system32/winemine.exe", "C:/windows/system32/winemine.exe");
     }
 
+    private static void copyShortcut(File source, File destination) {
+        if (destination.isFile()) return;
+        File parent = destination.getParentFile();
+        if (parent != null && !parent.isDirectory()) parent.mkdirs();
+
+        try (FileInputStream input = new FileInputStream(source);
+             FileOutputStream output = new FileOutputStream(destination)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+        }
+        catch (IOException e) {
+            destination.delete();
+        }
+    }
+
+    private static void syncStartMenuShortcuts(File sourceDir, File desktopDir, String prefix) {
+        File[] entries = sourceDir.listFiles();
+        if (entries == null) return;
+
+        for (File entry : entries) {
+            if (entry.isDirectory()) {
+                String childPrefix = prefix.isEmpty() ? entry.getName()+" - " : prefix+entry.getName()+" - ";
+                syncStartMenuShortcuts(entry, desktopDir, childPrefix);
+            }
+            else if (entry.isFile() && entry.getName().toLowerCase().endsWith(".lnk")) {
+                copyShortcut(entry, new File(desktopDir, prefix+entry.getName()));
+            }
+        }
+    }
+
+    private static void syncInstalledAppShortcuts(Container container) {
+        File desktopDir = new File(container.getUserDir(), "Desktop");
+        File commonPrograms = new File(container.getStartMenuDir(), "Programs");
+        File userPrograms = new File(container.getUserDir(), "Start Menu/Programs");
+
+        if (commonPrograms.isDirectory()) syncStartMenuShortcuts(commonPrograms, desktopDir, "");
+        if (userPrograms.isDirectory()) syncStartMenuShortcuts(userPrograms, desktopDir, "");
+    }
+
     public static void create(Context context, Container container) {
         File startMenuDir = container.getStartMenuDir();
         File containerStartMenuFile = new File(container.getRootDir(), ".startmenu");
@@ -101,6 +144,7 @@ public abstract class WineStartMenuCreator {
             JSONArray data = new JSONArray(FileUtils.readString(context, "wine_startmenu.json"));
             FileUtils.writeString(containerStartMenuFile, data.toString());
             for (int i = 0; i < data.length(); i++) createMenuEntry(data.getJSONObject(i), startMenuDir);
+            syncInstalledAppShortcuts(container);
         }
         catch (JSONException e) {}
     }
