@@ -1,18 +1,14 @@
-From: RancakaraGames
+From: Rancakara Games
 Subject: [PATCH] explorer: arrange desktop launchers in one vertical column
 
-Apply to the Wine source revision fetched from the wine-10.10 tag.
+Apply to Wine 10.10 programs/explorer/desktop.c.
 The launcher hit-testing code uses launchers_per_row too, so setting it
 to one keeps pointer selection aligned with the vertical layout.
 
 --- a/programs/explorer/desktop.c
 +++ b/programs/explorer/desktop.c
-@@
-     title_offset_cy = BORDER_SIZE + icon_size + PADDING_SIZE;
-     desktop_width = GetSystemMetrics( SM_CXSCREEN );
+@@ -589,2 +589,2 @@ static void initialize_launchers( HWND hwnd )
 -    launchers_per_row = desktop_width / launcher_size;
 -    if (!launchers_per_row) launchers_per_row = 1;
 +    /* Keep desktop launchers in a single vertical column. */
 +    launchers_per_row = 1;
- 
-     hr = SHGetKnownFolderPath( &FOLDERID_Desktop, KF_FLAG_CREATE, NULL, &desktop_folder );
