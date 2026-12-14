@@ -96,7 +96,22 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
         hideProgress();
     }
 
-    private void copyBundledArchive(Context context, File destination) throws Exception {\n        try (InputStream input = new BufferedInputStream(context.getAssets().open("chrome-runtime-arm64.tar.zst"));\n             BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destination))) {\n            byte[] buffer = new byte[1024 * 1024];\n            long copied = 0;\n            int count;\n            while ((count = input.read(buffer)) != -1) {\n                output.write(buffer, 0, count);\n                copied += count;\n                final int percent = (int)(copied * 100 / (201L * 1024L * 1024L));\n                mainHandler.post(() -> {\n                    if (progressDialog != null) progressDialog.setProgress(Math.min(percent, 100));\n                });\n            }\n        }\n    }
+    private void copyBundledArchive(Context context, File destination) throws Exception {
+        try (InputStream input = new BufferedInputStream(context.getAssets().open("chrome-runtime-arm64.tar.zst"));
+             BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destination))) {
+            byte[] buffer = new byte[1024 * 1024];
+            long copied = 0;
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                output.write(buffer, 0, count);
+                copied += count;
+                final int percent = (int)(copied * 100 / (201L * 1024L * 1024L));
+                mainHandler.post(() -> {
+                    if (progressDialog != null) progressDialog.setProgress(Math.min(percent, 100));
+                });
+            }
+        }
+    }
 
     private String sha256(File file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
