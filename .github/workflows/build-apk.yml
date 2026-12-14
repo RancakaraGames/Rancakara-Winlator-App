@@ -37,33 +37,31 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/wine-explorer-artifact app/src/main/assets
-          # Wait for the Explorer build from this exact commit; never fall back
-          # to an older successful artifact.
-          git fetch origin "$GITHUB_REF_NAME"
-          TARGET_SHA="$(git rev-parse FETCH_HEAD)"
-          echo "Waiting for Wine Explorer artifact for branch tip $TARGET_SHA"
+          # Always wait for the newest Explorer workflow run on this branch.
+          # A failed run must never fall back to an older artifact.
           EXPLORER_RUN_ID=""
+          RUN_STATUS=""
+          RUN_CONCLUSION=""
           for attempt in $(seq 1 45); do
-            RUNS="$(gh run list \
+            LATEST="$(gh run list \
               --repo RancakaraGames/Rancakara-Winlator-App \
               --workflow build-wine-explorer.yml \
-              --branch "${GITHUB_REF_NAME}" \
-              --limit 20 \
-              --json databaseId,headSha,status,conclusion)"
-            EXPLORER_RUN_ID="$(printf '%s' "$RUNS" | jq -r --arg sha "$TARGET_SHA" \
-              '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")][0].databaseId // empty')"
-            if [ -n "$EXPLORER_RUN_ID" ]; then break; fi
-            FAILED="$(printf '%s' "$RUNS" | jq -r --arg sha "$TARGET_SHA" \
-              '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion != "success")][0].conclusion // empty')"
-            if [ -n "$FAILED" ]; then
-              echo "::error::Wine Explorer build for this commit finished with: $FAILED"
+              --branch "$GITHUB_REF_NAME" \
+              --limit 1 \
+              --json databaseId,status,conclusion)"
+            RUN_STATUS="$(printf '%s' "$LATEST" | jq -r '.[0].status // empty')"
+            RUN_CONCLUSION="$(printf '%s' "$LATEST" | jq -r '.[0].conclusion // empty')"
+            EXPLORER_RUN_ID="$(printf '%s' "$LATEST" | jq -r '.[0].databaseId // empty')"
+            if [ "$RUN_STATUS" = "completed" ] && [ "$RUN_CONCLUSION" = "success" ]; then break; fi
+            if [ "$RUN_STATUS" = "completed" ] && [ "$RUN_CONCLUSION" != "success" ]; then
+              echo "::error::Latest Wine Explorer build failed: $RUN_CONCLUSION"
               exit 1
             fi
-            echo "Waiting for Wine Explorer build for $GITHUB_SHA (attempt $attempt/45)..."
+            echo "Waiting for latest Wine Explorer build (attempt $attempt/45)..."
             sleep 60
           done
-          if [ -z "$EXPLORER_RUN_ID" ]; then
-            echo "::error::No successful Wine Explorer build for this exact commit was found."
+          if [ -z "$EXPLORER_RUN_ID" ] || [ "$RUN_STATUS" != "completed" ] || [ "$RUN_CONCLUSION" != "success" ]; then
+            echo "::error::Latest Wine Explorer build did not finish successfully."
             exit 1
           fi
           gh run download "$EXPLORER_RUN_ID" \
