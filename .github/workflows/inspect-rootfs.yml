@@ -179,3 +179,10 @@ jobs:
           ls -lh /tmp/chrome-runtime-arm64.tar.zst
           sha256sum /tmp/chrome-runtime-arm64.tar.zst
           echo "=== COMPLETE ==="
+      - name: Upload minimal Chrome ARM64 runtime package
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-runtime-arm64-minimal
+          path: /tmp/chrome-runtime-arm64.tar.zst
+          if-no-files-found: error
+          retention-days: 7
