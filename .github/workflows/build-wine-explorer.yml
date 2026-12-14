@@ -63,10 +63,12 @@ jobs:
         run: |
           mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-windows
           cp /tmp/wine-build/programs/explorer/x86_64-windows/explorer.exe /tmp/payload/opt/wine/lib/wine/x86_64-windows/
-          if [ -f /tmp/wine-build/programs/explorer/explorer.exe.so ]; then
-            mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-unix
-            cp /tmp/wine-build/programs/explorer/explorer.exe.so /tmp/payload/opt/wine/lib/wine/x86_64-unix/
-          fi
+          EXPLORER_UNIX=/tmp/wine-build/programs/explorer/x86_64-unix/explorer.exe.so
+          test -s "$EXPLORER_UNIX"
+          mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-unix
+          cp "$EXPLORER_UNIX" /tmp/payload/opt/wine/lib/wine/x86_64-unix/
+          file /tmp/payload/opt/wine/lib/wine/x86_64-windows/explorer.exe
+          file /tmp/payload/opt/wine/lib/wine/x86_64-unix/explorer.exe.so
           tar --zstd -cf /tmp/wine-explorer-10.10-vertical.tar.zst -C /tmp/payload .
           sha256sum /tmp/wine-explorer-10.10-vertical.tar.zst
       - uses: actions/upload-artifact@v4
