@@ -12,7 +12,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
+    env:
+      GRADLE_OPTS: -Xmx5g -Dfile.encoding=UTF-8
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
