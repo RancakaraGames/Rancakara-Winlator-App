@@ -204,7 +204,7 @@ public class ContainerManager {
         File shortcutFile = new File(desktopDir, "Chrome.desktop");
         if (shortcutFile.isFile()) return;
         desktopDir.mkdirs();
-        String content = "[Desktop Entry]\\nName=Chrome\\nExec=wine explorer /desktop=nogui,1280x720 C:\\\\windows\\\\winhandler.exe\\nType=Application\\n\\n[Extra Data]\\nnativeProgram=1\\n";
+        String content = "[Desktop Entry]\nName=Chrome\nExec=wine explorer /desktop=nogui,1280x720 C:\\windows\\winhandler.exe\nType=Application\n\n[Extra Data]\nnativeProgram=1\n";
         FileUtils.writeString(shortcutFile, content);
     }
 
