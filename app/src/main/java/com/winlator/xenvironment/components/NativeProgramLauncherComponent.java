@@ -22,6 +22,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.security.MessageDigest;
+import java.util.Arrays;
 
 public class NativeProgramLauncherComponent extends EnvironmentComponent {
     private static final String RUNTIME_SHA256 = "189059fa75d8beed536d49d43575c70aa206b52900bdb896473e96b90600b115";
@@ -97,18 +98,28 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
     }
 
     private void copyBundledArchive(Context context, File destination) throws Exception {
-        try (InputStream input = new BufferedInputStream(context.getAssets().open("chrome-runtime-arm64.tar.zst"));
-             BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destination))) {
+        String[] assets = context.getAssets().list("");
+        java.util.ArrayList<String> parts = new java.util.ArrayList<>();
+        for (String asset : assets) if (asset.startsWith("chrome-runtime.part.")) parts.add(asset);
+        java.util.Collections.sort(parts);
+        if (parts.isEmpty()) throw new IllegalStateException("Bagian runtime Chrome tidak ditemukan di APK.");
+
+        try (BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destination))) {
             byte[] buffer = new byte[1024 * 1024];
             long copied = 0;
-            int count;
-            while ((count = input.read(buffer)) != -1) {
-                output.write(buffer, 0, count);
-                copied += count;
-                final int percent = (int)(copied * 100 / (201L * 1024L * 1024L));
-                mainHandler.post(() -> {
-                    if (progressDialog != null) progressDialog.setProgress(Math.min(percent, 100));
-                });
+            long total = parts.size() * 8L * 1024L * 1024L;
+            for (String part : parts) {
+                try (InputStream input = new BufferedInputStream(context.getAssets().open(part))) {
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count);
+                        copied += count;
+                        final int percent = (int)(copied * 100 / total);
+                        mainHandler.post(() -> {
+                            if (progressDialog != null) progressDialog.setProgress(Math.min(percent, 100));
+                        });
+                    }
+                }
             }
         }
     }
