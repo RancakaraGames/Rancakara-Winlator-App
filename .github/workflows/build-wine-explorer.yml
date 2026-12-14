@@ -54,14 +54,15 @@ jobs:
         run: |
           cd /tmp/wine-build
           make -C programs/explorer -j2
-          find programs/explorer -maxdepth 2 -type f \( -name 'explorer.exe' -o -name 'explorer.exe.so' \) -print
-          test -s programs/explorer/explorer.exe
-          file programs/explorer/explorer.exe
-          objdump -f programs/explorer/explorer.exe
+          EXPLORER_EXE=programs/explorer/x86_64-windows/explorer.exe
+          find programs/explorer -type f \( -name 'explorer.exe' -o -name 'explorer.exe.so' \) -print
+          test -s "$EXPLORER_EXE"
+          file "$EXPLORER_EXE"
+          objdump -f "$EXPLORER_EXE"
       - name: Package patched Explorer payload
         run: |
           mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-windows
-          cp /tmp/wine-build/programs/explorer/explorer.exe /tmp/payload/opt/wine/lib/wine/x86_64-windows/
+          cp /tmp/wine-build/programs/explorer/x86_64-windows/explorer.exe /tmp/payload/opt/wine/lib/wine/x86_64-windows/
           if [ -f /tmp/wine-build/programs/explorer/explorer.exe.so ]; then
             mkdir -p /tmp/payload/opt/wine/lib/wine/x86_64-unix
             cp /tmp/wine-build/programs/explorer/explorer.exe.so /tmp/payload/opt/wine/lib/wine/x86_64-unix/
