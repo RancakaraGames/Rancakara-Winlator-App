@@ -644,7 +644,6 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         rootView.addView(inputControlsView);
 
         if (container != null && shortcut == null && !getIntent().hasExtra("exec_path") && !isNativeProgram()) {
-            createDesktopShortcutStrip(rootView);
             createDesktopTaskbar(rootView);
         }
 
@@ -754,75 +753,6 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             return true;
         });
         popupMenu.show();
-    }
-
-    private void addDesktopShortcut(LinearLayout strip, String label, String glyph, String targetPath, String arguments) {
-        TextView shortcutView = new TextView(this);
-        shortcutView.setText(glyph+"\n"+label);
-        shortcutView.setTextColor(android.graphics.Color.WHITE);
-        shortcutView.setTextSize(11);
-        shortcutView.setGravity(Gravity.CENTER);
-        shortcutView.setPadding(dp(5), dp(6), dp(5), dp(6));
-        shortcutView.setBackgroundColor(0x303b4655);
-        LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(
-            dp(96), dp(70));
-        itemParams.setMargins(0, dp(3), 0, dp(3));
-        strip.addView(shortcutView, itemParams);
-        shortcutView.setOnClickListener(view -> {
-            if (winHandler != null) winHandler.exec(targetPath, arguments != null ? arguments : "");
-        });
-    }
-
-    private void addInstalledDesktopShortcuts(LinearLayout strip, File directory, String folderPrefix) {
-        File[] entries = directory.listFiles();
-        if (entries == null) return;
-        for (File entry : entries) {
-            if (entry.isDirectory()) {
-                String prefix = folderPrefix.isEmpty() ? entry.getName() : folderPrefix+" - "+entry.getName();
-                addInstalledDesktopShortcuts(strip, entry, prefix);
-            }
-            else if (entry.isFile() && entry.getName().toLowerCase().endsWith(".lnk")) {
-                MSLink.LinkInfo info = MSLink.extractLinkInfo(entry);
-                if (info == null || info.targetPath == null || info.targetPath.isEmpty()) continue;
-                String label = entry.getName().substring(0, entry.getName().length()-4);
-                if (!folderPrefix.isEmpty()) label = folderPrefix+" - "+label;
-                addDesktopShortcut(strip, label, "▣", info.targetPath, info.arguments);
-            }
-        }
-    }
-
-    // Windows-style desktop shortcuts arranged vertically in a left-side column.
-    private void createDesktopShortcutStrip(FrameLayout rootView) {
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFillViewport(false);
-        scroll.setClipToPadding(false);
-        scroll.setPadding(dp(6), dp(8), dp(6), dp(8));
-        scroll.setBackgroundColor(0x55303b48);
-        scroll.setElevation(dp(8));
-
-        LinearLayout strip = new LinearLayout(this);
-        strip.setOrientation(LinearLayout.VERTICAL);
-        strip.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        scroll.addView(strip, new android.widget.ScrollView.LayoutParams(
-            android.widget.ScrollView.LayoutParams.WRAP_CONTENT,
-            android.widget.ScrollView.LayoutParams.WRAP_CONTENT));
-
-        addDesktopShortcut(strip, "This PC", "🖥", "C:\\\\windows\\\\wfm.exe", "");
-        addDesktopShortcut(strip, "File Explorer", "📁", "C:\\\\windows\\\\wfm.exe", "");
-        addDesktopShortcut(strip, "Notepad", "📝", "C:\\\\windows\\\\notepad.exe", "");
-        addDesktopShortcut(strip, "Command Prompt", "⌨", "C:\\\\windows\\\\system32\\\\cmd.exe", "");
-        addDesktopShortcut(strip, "Task Manager", "▤", "C:\\\\windows\\\\system32\\\\taskmgr.exe", "");
-        addDesktopShortcut(strip, "Internet Explorer", "🌐", "C:\\\\windows\\\\system32\\\\iexplore.exe", "");
-
-        if (container != null) {
-            WineStartMenuCreator.syncInstalledAppShortcuts(container);
-            addInstalledDesktopShortcuts(strip, new File(container.getUserDir(), "Desktop"), "");
-        }
-
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-            dp(112), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.TOP | Gravity.START);
-        rootView.addView(scroll, params);
     }
 
     // Add only quick actions over the existing Wine/Windows taskbar.
