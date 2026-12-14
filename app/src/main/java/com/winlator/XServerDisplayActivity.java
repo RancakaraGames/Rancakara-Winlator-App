@@ -713,6 +713,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     }
 
     private void showDesktopStartMenu(View anchor) {
+        if (container != null) WineStartMenuCreator.syncInstalledAppShortcuts(container);
         PopupMenu popupMenu = new PopupMenu(this, anchor);
         popupMenu.getMenu().add("File Explorer").setOnMenuItemClickListener(item -> {
             launchDesktopProgram("C:\\windows\\wfm.exe");
