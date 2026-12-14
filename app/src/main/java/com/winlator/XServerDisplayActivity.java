@@ -12,6 +12,10 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -637,6 +641,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         inputControlsView.setVisibility(View.GONE);
         rootView.addView(inputControlsView);
 
+        if (container != null && shortcut == null && !getIntent().hasExtra("exec_path") && !isNativeProgram()) {
+            createDesktopTaskbar(rootView);
+        }
+
         if (container != null && container.getHUDMode() != FrameRating.Mode.DISABLED.ordinal()) {
             frameRating = new FrameRating(this);
             frameRating.setMode(FrameRating.Mode.values()[container.getHUDMode()]);
@@ -654,6 +662,91 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
         if (MainActivity.DEBUG_MODE) rootView.addView(AppUtils.createDebugMsgTextView(this));
         AppUtils.observeSoftKeyboardVisibility(drawerLayout, renderer::setScreenOffsetYRelativeToCursor);
+    }
+
+    private int dp(float value) {
+        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private TextView createTaskbarButton(String label, LinearLayout taskbar, boolean prominent) {
+        TextView button = new TextView(this);
+        button.setText(label);
+        button.setTextColor(android.graphics.Color.WHITE);
+        button.setTextSize(13);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(12), 0, dp(12), 0);
+        button.setMinHeight(dp(42));
+        button.setBackgroundColor(prominent ? 0xff315b91 : 0x00333333);
+        taskbar.addView(button, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)));
+        return button;
+    }
+
+    private void launchDesktopProgram(String executable) {
+        if (winHandler != null) winHandler.exec(executable, "");
+    }
+
+    private void showDesktopStartMenu(View anchor) {
+        PopupMenu popupMenu = new PopupMenu(this, anchor);
+        popupMenu.getMenu().add("File Explorer").setOnMenuItemClickListener(item -> {
+            launchDesktopProgram("C:\\windows\\wfm.exe");
+            return true;
+        });
+        popupMenu.getMenu().add("Notepad").setOnMenuItemClickListener(item -> {
+            launchDesktopProgram("C:\\windows\\notepad.exe");
+            return true;
+        });
+        popupMenu.getMenu().add("Command Prompt").setOnMenuItemClickListener(item -> {
+            launchDesktopProgram("C:\\windows\\system32\\cmd.exe");
+            return true;
+        });
+        popupMenu.getMenu().add("Wine Configuration").setOnMenuItemClickListener(item -> {
+            launchDesktopProgram("C:\\windows\\system32\\winecfg.exe");
+            return true;
+        });
+        popupMenu.getMenu().add("Internet Explorer").setOnMenuItemClickListener(item -> {
+            launchDesktopProgram("C:\\windows\\system32\\iexplore.exe");
+            return true;
+        });
+        popupMenu.getMenu().add("Task Manager").setOnMenuItemClickListener(item -> {
+            new TaskManagerDialog(this).show();
+            return true;
+        });
+        popupMenu.getMenu().add("Winlator Controls").setOnMenuItemClickListener(item -> {
+            if (!drawerLayout.isDrawerOpen(GravityCompat.START)) drawerLayout.openDrawer(GravityCompat.START);
+            return true;
+        });
+        popupMenu.show();
+    }
+
+    private void createDesktopTaskbar(FrameLayout rootView) {
+        LinearLayout taskbar = new LinearLayout(this);
+        taskbar.setOrientation(LinearLayout.HORIZONTAL);
+        taskbar.setGravity(Gravity.CENTER_VERTICAL);
+        taskbar.setPadding(dp(6), 0, dp(6), 0);
+        taskbar.setBackgroundColor(0xe51b2430);
+        taskbar.setElevation(dp(10));
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(48), Gravity.BOTTOM);
+        rootView.addView(taskbar, params);
+
+        TextView startButton = createTaskbarButton("⊞  Start", taskbar, true);
+        startButton.setOnClickListener(view -> showDesktopStartMenu(startButton));
+
+        TextView explorerButton = createTaskbarButton("Explorer", taskbar, false);
+        explorerButton.setOnClickListener(view -> launchDesktopProgram("C:\\windows\\wfm.exe"));
+
+        TextView notepadButton = createTaskbarButton("Notepad", taskbar, false);
+        notepadButton.setOnClickListener(view -> launchDesktopProgram("C:\\windows\\notepad.exe"));
+
+        View spacer = new View(this);
+        taskbar.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
+
+        TextView controlsButton = createTaskbarButton("⋮", taskbar, false);
+        controlsButton.setOnClickListener(view -> {
+            if (!drawerLayout.isDrawerOpen(GravityCompat.START)) drawerLayout.openDrawer(GravityCompat.START);
+        });
     }
 
     private void showInputControlsDialog() {
