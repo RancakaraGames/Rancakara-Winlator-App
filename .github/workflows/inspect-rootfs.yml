@@ -1,4 +1,4 @@
-name: Inspect RootFS runtime
+name: Inspect Linux runtime archives
 on:
   push:
     branches:
@@ -6,42 +6,38 @@ on:
     paths:
       - .github/workflows/inspect-rootfs.yml
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Install archive tools
         run: sudo apt-get update && sudo apt-get install -y zstd
-      - name: Inspect RootFS archive without changing it
+      - name: Inspect RootFS, patches and Box64 payloads
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="app/src/main/assets/rootfs.tzst"
-          tar --zstd -tf "$ARCHIVE" > /tmp/rootfs-files.txt
-          echo "=== ROOTFS ARCHIVE ==="
-          du -h "$ARCHIVE"
-          wc -l /tmp/rootfs-files.txt
-          echo "=== EXECUTION / PACKAGE TOOLS ==="
-          grep -Ei '(^|/)(apt|apt-get|dpkg|rpm|pacman|ld-linux[^/]*|ld-[0-9][^/]*|libc\.so[^/]*|box64|bash|sh)$' /tmp/rootfs-files.txt | head -n 150 || true
-          echo "=== CHROME LIBRARIES ==="
-          grep -Ei '/(libgtk|libnss3|libasound|libgbm|libatk|libxkbcommon|libdrm|libX11|libXcomposite|libXdamage|libXrandr|libXfixes|libXrender|libXtst|libXss|libpango|libcairo|libcups|libdbus|libwayland-client|libEGL|libGL|libvulkan|libstdc\+\+|libgcc_s)' /tmp/rootfs-files.txt | head -n 250 || true
-          echo "=== SYSTEM BINARIES AND LIBRARY TREE (FIRST 250) ==="
-          grep -E '^\./(usr/bin|usr/local/bin|usr/lib|lib|lib64)/' /tmp/rootfs-files.txt | head -n 250 || true
-          STATUS_PATH="$(grep -E '(^|/)var/lib/dpkg/status$' /tmp/rootfs-files.txt | head -n 1 || true)"
-          if [ -n "$STATUS_PATH" ]; then
-            echo "=== SELECTED INSTALLED PACKAGES ==="
-            tar --zstd -xOf "$ARCHIVE" "$STATUS_PATH" | awk '
-              BEGIN { RS=""; ORS="\n\n" }
-              /^Package: (libc6|libgtk-3-0|libnss3|libasound2|libgbm1|libatk1\.0-0|libatk-bridge2\.0-0|libxkbcommon0|libdrm2|libx11-6|libxcomposite1|libxdamage1|libxrandr2|libxfixes3|libxrender1|libxtst6|libxss1|libpango-1\.0-0|libcairo2|libcups2|libdbus-1-3|libwayland-client0|libegl1|libgl1|libvulkan1|libstdc\+\+6|libgcc-s1|apt|dpkg)$/ { print }
-            '
-          else
-            echo "No dpkg status database found."
-          fi
-          echo "=== ROOTFS INSPECTION COMPLETE ==="
+          inspect_archive() {
+            local archive="$1"
+            echo "===== $archive ====="
+            if [ ! -s "$archive" ]; then echo "MISSING"; return; fi
+            du -h "$archive"
+            local listing
+            listing="$(mktemp)"
+            tar --zstd -tf "$archive" > "$listing"
+            echo "entries: $(wc -l < "$listing")"
+            echo "--- x86-64 runtime / glibc / browser libraries ---"
+            grep -Ei 'x86_64|ld-linux|ld-[0-9]|libc\.so|libpthread|libdl\.so|libm\.so|libresolv|libutil|libgtk|libnss3|libgbm|libatk|libxkbcommon|libXdamage|libXtst|libXss|libpango|libcairo|libcups|libdbus|libwayland|libEGL|libGL|libvulkan|libstdc|libgcc_s' "$listing" | head -n 220 || true
+            echo "--- package manager / shell ---"
+            grep -Ei '(^|/)(apt|apt-get|dpkg|rpm|pacman|bash|sh)$|var/lib/dpkg/status' "$listing" | head -n 80 || true
+            rm -f "$listing"
+          }
+          inspect_archive app/src/main/assets/rootfs.tzst
+          inspect_archive app/src/main/assets/rootfs_patches.tzst
+          for archive in app/src/main/assets/box64/*.tzst; do
+            inspect_archive "$archive"
+          done
+          echo "===== INSPECTION COMPLETE ====="
