@@ -7,7 +7,7 @@ on:
       - .github/workflows/inspect-rootfs.yml
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   inspect:
     runs-on: ubuntu-latest
@@ -190,3 +190,16 @@ jobs:
           path: /tmp/chrome-runtime-arm64.tar.zst
           if-no-files-found: error
           retention-days: 7
+      - name: Create checksum file
+        run: sha256sum /tmp/chrome-runtime-arm64.tar.zst | awk '{print $1}' > /tmp/chrome-runtime-arm64.tar.zst.sha256
+      - name: Publish Chrome ARM64 runtime release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: chrome-runtime-arm64
+          name: Chrome ARM64 Runtime
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            /tmp/chrome-runtime-arm64.tar.zst
+            /tmp/chrome-runtime-arm64.tar.zst.sha256
