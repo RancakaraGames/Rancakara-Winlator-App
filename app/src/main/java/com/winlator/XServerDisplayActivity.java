@@ -81,6 +81,7 @@ import com.winlator.xenvironment.XEnvironment;
 import com.winlator.xenvironment.components.ALSAServerComponent;
 import com.winlator.xenvironment.components.GuestProgramLauncherComponent;
 import com.winlator.xenvironment.components.NetworkInfoUpdateComponent;
+import com.winlator.xenvironment.components.NativeProgramLauncherComponent;
 import com.winlator.xenvironment.components.PulseAudioComponent;
 import com.winlator.xenvironment.components.SysVSharedMemoryComponent;
 import com.winlator.xenvironment.components.VirGLRendererComponent;
@@ -269,9 +270,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
         Executors.newSingleThreadExecutor().execute(() -> {
             if (!isGenerateWineprefix()) {
-                setupWineSystemFiles();
+                if (!isNativeProgram()) setupWineSystemFiles();
                 extractGraphicsDriverFiles();
-                changeWineAudioDriver();
+                if (!isNativeProgram()) changeWineAudioDriver();
             }
             setupXEnvironment();
         });
@@ -492,12 +493,19 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (containerDataChanged) container.saveData();
     }
 
+    private boolean isNativeProgram() {
+        return shortcut != null && shortcut.getExtra("nativeProgram", "0").equals("1");
+    }
+
     private void setupXEnvironment() {
         String rootPath = rootFS.getRootDir().getPath();
+        boolean nativeProgram = isNativeProgram();
         envVars.put("MESA_DEBUG", "silent");
         envVars.put("MESA_NO_ERROR", "1");
-        envVars.put("WINEPREFIX", rootPath+RootFS.WINEPREFIX);
-        envVars.put("WINE_DO_NOT_CREATE_DXGI_DEVICE_MANAGER", "1");
+        if (!nativeProgram) {
+            envVars.put("WINEPREFIX", rootPath+RootFS.WINEPREFIX);
+            envVars.put("WINE_DO_NOT_CREATE_DXGI_DEVICE_MANAGER", "1");
+        }
 
         boolean enableWineDebug = preferences.getBoolean("enable_wine_debug", false);
         String wineDebugChannels = preferences.getString("wine_debug_channels", SettingsFragment.DEFAULT_WINE_DEBUG_CHANNELS);
@@ -506,19 +514,27 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         FileUtils.clear(rootFS.getTmpDir());
 
         GuestProgramLauncherComponent guestProgramLauncherComponent = new GuestProgramLauncherComponent();
+        NativeProgramLauncherComponent nativeProgramLauncherComponent = new NativeProgramLauncherComponent();
 
         if (container != null) {
             if (container.getHUDMode() == FrameRating.Mode.FULL.ordinal()) envVars.put("X11_WND_GPU_INFO", "1");
 
-            String desktopName = shortcut != null || getIntent().hasExtra("exec_path") ? "nogui" : "shell";
-            String guestExecutable = "wine explorer /desktop="+desktopName+","+xServer.screenInfo+" "+getWineStartCommand();
-            guestProgramLauncherComponent.setGuestExecutable(guestExecutable);
+            if (!nativeProgram) {
+                String desktopName = shortcut != null || getIntent().hasExtra("exec_path") ? "nogui" : "shell";
+                String guestExecutable = "wine explorer /desktop="+desktopName+","+xServer.screenInfo+" "+getWineStartCommand();
+                guestProgramLauncherComponent.setGuestExecutable(guestExecutable);
+            }
+            else {
+                File downloadsDir = new File(container.getUserDir(), "Downloads");
+                downloadsDir.mkdirs();
+                nativeProgramLauncherComponent.setDownloadDirectory(downloadsDir);
+            }
 
             envVars.putAll(container.getEnvVars());
             if (shortcut != null) envVars.putAll(shortcut.getExtra("envVars"));
             if (!envVars.has("WINEESYNC")) envVars.put("WINEESYNC", "1");
 
-            guestProgramLauncherComponent.setBox64Preset(shortcut != null ? shortcut.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset());
+            if (!nativeProgram) guestProgramLauncherComponent.setBox64Preset(shortcut != null ? shortcut.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset());
         }
 
         environment = new XEnvironment(this, rootFS);
@@ -555,9 +571,16 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             environment.addComponent(new VirGLRendererComponent(xServer, UnixSocketConfig.create(rootPath, UnixSocketConfig.VIRGL_SERVER_PATH)));
         }
 
-        guestProgramLauncherComponent.setEnvVars(envVars);
-        guestProgramLauncherComponent.setTerminationCallback((status) -> exit());
-        environment.addComponent(guestProgramLauncherComponent);
+        if (nativeProgram) {
+            nativeProgramLauncherComponent.setEnvVars(envVars);
+            nativeProgramLauncherComponent.setTerminationCallback((status) -> exit());
+            environment.addComponent(nativeProgramLauncherComponent);
+        }
+        else {
+            guestProgramLauncherComponent.setEnvVars(envVars);
+            guestProgramLauncherComponent.setTerminationCallback((status) -> exit());
+            environment.addComponent(guestProgramLauncherComponent);
+        }
 
         if (isGenerateWineprefix()) {
             wineInfo = getIntent().getParcelableExtra("wine_info");
