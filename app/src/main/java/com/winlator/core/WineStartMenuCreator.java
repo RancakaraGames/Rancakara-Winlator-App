@@ -85,6 +85,10 @@ public abstract class WineStartMenuCreator {
         createDesktopEntry(desktopDir, "Command Prompt", "C:/windows/system32/cmd.exe", "C:/windows/system32/cmd.exe");
         createDesktopEntry(desktopDir, "Task Manager", "C:/windows/system32/taskmgr.exe", "C:/windows/system32/taskmgr.exe");
         createDesktopEntry(desktopDir, "Registry Editor", "C:/windows/regedit.exe", "C:/windows/regedit.exe");
+        createDesktopEntry(desktopDir, "Wine Configuration", "C:/windows/system32/winecfg.exe", "C:/windows/system32/winecfg.exe");
+        createDesktopEntry(desktopDir, "Internet Explorer", "C:/windows/system32/iexplore.exe", "C:/windows/system32/iexplore.exe");
+        createDesktopEntry(desktopDir, "7-Zip File Manager", "Z:/opt/apps/7-Zip/7zFM.exe", "Z:/opt/apps/7-Zip/7zFM.exe");
+        createDesktopEntry(desktopDir, "WineMine", "C:/windows/system32/winemine.exe", "C:/windows/system32/winemine.exe");
     }
 
     public static void create(Context context, Container container) {
