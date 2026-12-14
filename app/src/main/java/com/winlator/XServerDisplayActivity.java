@@ -77,6 +77,7 @@ import com.winlator.widget.InputControlsView;
 import com.winlator.widget.MagnifierView;
 import com.winlator.widget.TouchpadView;
 import com.winlator.widget.XServerView;
+import com.winlator.win32.MSLink;
 import com.winlator.winhandler.TaskManagerDialog;
 import com.winlator.winhandler.WinHandler;
 import com.winlator.xconnector.UnixSocketConfig;
@@ -686,6 +687,31 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (winHandler != null) winHandler.exec(executable, "");
     }
 
+    private void addInstalledStartMenuShortcuts(Menu menu, File directory, String folderPrefix) {
+        File[] entries = directory.listFiles();
+        if (entries == null) return;
+
+        for (File entry : entries) {
+            if (entry.isDirectory()) {
+                String childPrefix = folderPrefix.isEmpty() ? entry.getName() : folderPrefix+" - "+entry.getName();
+                addInstalledStartMenuShortcuts(menu, entry, childPrefix);
+            }
+            else if (entry.isFile() && entry.getName().toLowerCase().endsWith(".lnk")) {
+                MSLink.LinkInfo linkInfo = MSLink.extractLinkInfo(entry);
+                if (linkInfo == null || linkInfo.targetPath == null || linkInfo.targetPath.isEmpty()) continue;
+
+                String title = entry.getName().substring(0, entry.getName().length()-4);
+                if (!folderPrefix.isEmpty()) title = folderPrefix+" - "+title;
+                final String targetPath = linkInfo.targetPath;
+                final String arguments = linkInfo.arguments != null ? linkInfo.arguments : "";
+                menu.add(title).setOnMenuItemClickListener(item -> {
+                    if (winHandler != null) winHandler.exec(targetPath, arguments);
+                    return true;
+                });
+            }
+        }
+    }
+
     private void showDesktopStartMenu(View anchor) {
         PopupMenu popupMenu = new PopupMenu(this, anchor);
         popupMenu.getMenu().add("File Explorer").setOnMenuItemClickListener(item -> {
@@ -712,6 +738,14 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             new TaskManagerDialog(this).show();
             return true;
         });
+
+        if (container != null) {
+            File commonPrograms = new File(container.getStartMenuDir(), "Programs");
+            File userPrograms = new File(container.getUserDir(), "Start Menu/Programs");
+            addInstalledStartMenuShortcuts(popupMenu.getMenu(), commonPrograms, "");
+            addInstalledStartMenuShortcuts(popupMenu.getMenu(), userPrograms, "");
+        }
+
         popupMenu.getMenu().add("Winlator Controls").setOnMenuItemClickListener(item -> {
             if (!drawerLayout.isDrawerOpen(GravityCompat.START)) drawerLayout.openDrawer(GravityCompat.START);
             return true;
