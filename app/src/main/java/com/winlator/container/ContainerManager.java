@@ -224,9 +224,12 @@ public class ContainerManager {
             File userDir = container.getUserDir();
             File documentsDir = new File(userDir, "Documents");
             File favoritesDir = new File(userDir, "Favorites");
+            File downloadsDir = new File(userDir, "Downloads");
+            downloadsDir.mkdirs();
 
             fileInfos.add(new FileInfo(container, documentsDir.getName(), documentsDir.getPath(), FileInfo.Type.DIRECTORY));
             fileInfos.add(new FileInfo(container, favoritesDir.getName(), favoritesDir.getPath(), FileInfo.Type.DIRECTORY));
+            fileInfos.add(new FileInfo(container, downloadsDir.getName(), downloadsDir.getPath(), FileInfo.Type.DIRECTORY));
 
             Collections.sort(fileInfos);
         }
