@@ -21,12 +21,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.security.MessageDigest;
 
 public class NativeProgramLauncherComponent extends EnvironmentComponent {
-    private static final String RUNTIME_URL = "https://github.com/RancakaraGames/Rancakara-Winlator-App/releases/download/chrome-runtime-arm64/chrome-runtime-arm64.tar.zst";
     private static final String RUNTIME_SHA256 = "189059fa75d8beed536d49d43575c70aa206b52900bdb896473e96b90600b115";
 
     private final EnvVars envVars = new EnvVars();
@@ -81,7 +78,7 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
             throw new IllegalStateException("Sediakan ruang kosong minimal 750 MB untuk memasang Chrome.");
         }
 
-        downloadArchive(archive);
+        copyBundledArchive(context, archive);
         String actualHash = sha256(archive);
         if (!RUNTIME_SHA256.equals(actualHash)) {
             archive.delete();
@@ -99,37 +96,7 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
         hideProgress();
     }
 
-    private void downloadArchive(File destination) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection)new URL(RUNTIME_URL).openConnection();
-        connection.setConnectTimeout(20000);
-        connection.setReadTimeout(60000);
-        connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("User-Agent", "Rancakara-Winlator");
-        try {
-            int response = connection.getResponseCode();
-            if (response < 200 || response >= 300) throw new IllegalStateException("Server runtime memberi HTTP " + response);
-            long total = connection.getContentLengthLong();
-            try (InputStream input = new BufferedInputStream(connection.getInputStream());
-                 BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destination))) {
-                byte[] buffer = new byte[1024 * 1024];
-                long downloaded = 0;
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    output.write(buffer, 0, count);
-                    downloaded += count;
-                    if (total > 0) {
-                        final int percent = (int)(downloaded * 100 / total);
-                        mainHandler.post(() -> {
-                            if (progressDialog != null) progressDialog.setProgress(percent);
-                        });
-                    }
-                }
-            }
-        }
-        finally {
-            connection.disconnect();
-        }
-    }
+    private void copyBundledArchive(Context context, File destination) throws Exception {\n        try (InputStream input = new BufferedInputStream(context.getAssets().open("chrome-runtime-arm64.tar.zst"));\n             BufferedOutputStream output = new BufferedOutputStream(new FileOutputStream(destination))) {\n            byte[] buffer = new byte[1024 * 1024];\n            long copied = 0;\n            int count;\n            while ((count = input.read(buffer)) != -1) {\n                output.write(buffer, 0, count);\n                copied += count;\n                final int percent = (int)(copied * 100 / (201L * 1024L * 1024L));\n                mainHandler.post(() -> {\n                    if (progressDialog != null) progressDialog.setProgress(Math.min(percent, 100));\n                });\n            }\n        }\n    }
 
     private String sha256(File file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -188,8 +155,8 @@ public class NativeProgramLauncherComponent extends EnvironmentComponent {
         if (!(context instanceof Activity)) return;
         mainHandler.post(() -> {
             progressDialog = new ProgressDialog(context);
-            progressDialog.setTitle("Memasang Chrome");
-            progressDialog.setMessage("Mengunduh runtime Chrome ARM64 (sekitar 201 MB)...");
+            progressDialog.setTitle("Menyiapkan Chrome");
+            progressDialog.setMessage("Menyalin runtime Chrome dari APK (tanpa internet), lalu memasangnya...");
             progressDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
             progressDialog.setIndeterminate(false);
             progressDialog.setMax(100);
