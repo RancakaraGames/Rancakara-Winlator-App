@@ -1,0 +1,55 @@
+name: Inspect Wine explorer payload
+on:
+  push:
+    branches:
+      - feature/arm64-linux-app-runtime
+    paths:
+      - .github/workflows/inspect-wine-explorer.yml
+      - app/src/main/assets/rootfs.tzst
+      - app/src/main/assets/rootfs_patches.tzst
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install inspection tools
+        run: sudo apt-get update && sudo apt-get install -y zstd file binutils
+      - name: Locate and classify Wine Explorer
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOTFS=app/src/main/assets/rootfs.tzst
+          PATCHES=app/src/main/assets/rootfs_patches.tzst
+          mkdir -p /tmp/rootfs /tmp/report
+          echo "=== ROOTFS EXPLORER PATHS ===" | tee /tmp/report/wine-explorer-inspection.txt
+          tar --zstd -tf "$ROOTFS" | grep -Ei '(^|/)explorer(\.exe|\.so)?$|explorer\.exe\.so$' | tee -a /tmp/report/wine-explorer-inspection.txt || true
+          echo "=== PATCH ARCHIVE CONTENTS ===" | tee -a /tmp/report/wine-explorer-inspection.txt
+          tar --zstd -tf "$PATCHES" | tee -a /tmp/report/wine-explorer-inspection.txt | head -n 250
+          echo "=== EXTRACT ROOTFS ===" | tee -a /tmp/report/wine-explorer-inspection.txt
+          tar --zstd -xf "$ROOTFS" -C /tmp/rootfs
+          echo "=== EXPLORER FILES AND SYMLINKS ===" | tee -a /tmp/report/wine-explorer-inspection.txt
+          find /tmp/rootfs/opt/wine /tmp/rootfs/opt/installed-wine \( -iname 'explorer.exe' -o -iname 'explorer.exe.so' \) -print 2>/dev/null | while IFS= read -r f; do
+            echo "--- $f" | tee -a /tmp/report/wine-explorer-inspection.txt
+            ls -l "$f" | tee -a /tmp/report/wine-explorer-inspection.txt
+            file "$f" | tee -a /tmp/report/wine-explorer-inspection.txt
+            if file "$f" | grep -q 'PE32'; then
+              objdump -f "$f" | tee -a /tmp/report/wine-explorer-inspection.txt || true
+            fi
+            if file "$f" | grep -q 'ELF'; then
+              readelf -h "$f" | grep -E 'Class:|Machine:' | tee -a /tmp/report/wine-explorer-inspection.txt
+            fi
+          done
+          echo "=== WINE EXECUTABLES ===" | tee -a /tmp/report/wine-explorer-inspection.txt
+          find /tmp/rootfs/opt/wine -maxdepth 4 \( -name wine -o -name wine64 -o -name wineserver \) -type f -exec file {} \; 2>/dev/null | tee -a /tmp/report/wine-explorer-inspection.txt || true
+          cat /tmp/report/wine-explorer-inspection.txt
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: wine-explorer-rootfs-inspection
+          path: /tmp/report/wine-explorer-inspection.txt
+          if-no-files-found: error
+          retention-days: 7
