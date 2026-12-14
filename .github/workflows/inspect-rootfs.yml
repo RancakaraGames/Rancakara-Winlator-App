@@ -102,9 +102,17 @@ jobs:
           echo "--- dependency tree against combined RootFS + downloaded ARM64 packages ---"
           mkdir -p /tmp/chrome-combined
           cp -a /tmp/rootfs/. /tmp/chrome-combined/
-          mkdir -p /tmp/chrome-combined/usr /tmp/chrome-combined/opt/google
-          cp -a -n /tmp/chrome-runtime/usr/. /tmp/chrome-combined/usr/ || true
+          mkdir -p /tmp/chrome-combined/usr/lib/aarch64-linux-gnu /tmp/chrome-combined/lib/aarch64-linux-gnu /tmp/chrome-combined/opt/google
+          # Merge the ARM64 multiarch directory explicitly; cp -n skips existing directories wholesale.
+          cp -a /tmp/chrome-runtime/usr/lib/aarch64-linux-gnu/. /tmp/chrome-combined/usr/lib/aarch64-linux-gnu/
+          cp -a /tmp/chrome-runtime/lib/aarch64-linux-gnu/. /tmp/chrome-combined/lib/aarch64-linux-gnu/ 2>/dev/null || true
           cp -a /tmp/chrome-runtime/opt/google/chrome /tmp/chrome-combined/opt/google/
+          echo "--- corrected merged library directories ---"
+          ls -ld /tmp/chrome-combined/usr/lib/aarch64-linux-gnu /tmp/chrome-combined/lib/aarch64-linux-gnu
+          for lib in libXdamage.so.1 libatspi.so.0; do
+            find /tmp/chrome-combined/usr/lib/aarch64-linux-gnu /tmp/chrome-combined/lib/aarch64-linux-gnu -name "$lib*" -print
+          done
+          echo "--- full dependency tree after explicit multiarch merge ---"
           lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome || true
           echo "--- resolved library paths ---"
           lddtree -l -R /tmp/chrome-combined /opt/google/chrome/chrome | sort -u || true
