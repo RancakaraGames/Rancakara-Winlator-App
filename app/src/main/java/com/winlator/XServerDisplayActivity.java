@@ -762,12 +762,11 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         shortcutView.setTextColor(android.graphics.Color.WHITE);
         shortcutView.setTextSize(11);
         shortcutView.setGravity(Gravity.CENTER);
-        shortcutView.setPadding(dp(10), dp(7), dp(10), dp(7));
-        shortcutView.setMinWidth(dp(76));
+        shortcutView.setPadding(dp(5), dp(6), dp(5), dp(6));
         shortcutView.setBackgroundColor(0x303b4655);
         LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(
-            dp(86), dp(76));
-        itemParams.setMargins(dp(3), 0, dp(3), 0);
+            dp(96), dp(70));
+        itemParams.setMargins(0, dp(3), 0, dp(3));
         strip.addView(shortcutView, itemParams);
         shortcutView.setOnClickListener(view -> {
             if (winHandler != null) winHandler.exec(targetPath, arguments != null ? arguments : "");
@@ -792,21 +791,22 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
     }
 
-    // Windows-like horizontal desktop launcher row. The Wine desktop remains underneath it.
+    // Windows-style desktop shortcuts arranged vertically in a left-side column.
     private void createDesktopShortcutStrip(FrameLayout rootView) {
-        HorizontalScrollView scroll = new HorizontalScrollView(this);
-        scroll.setHorizontalScrollBarEnabled(false);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(false);
         scroll.setClipToPadding(false);
-        scroll.setPadding(dp(8), dp(8), dp(8), dp(8));
+        scroll.setPadding(dp(6), dp(8), dp(6), dp(8));
         scroll.setBackgroundColor(0x55303b48);
         scroll.setElevation(dp(8));
 
         LinearLayout strip = new LinearLayout(this);
-        strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setGravity(Gravity.CENTER_VERTICAL);
-        scroll.addView(strip, new HorizontalScrollView.LayoutParams(
-            HorizontalScrollView.LayoutParams.WRAP_CONTENT, dp(84)));
+        strip.setOrientation(LinearLayout.VERTICAL);
+        strip.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        scroll.addView(strip, new android.widget.ScrollView.LayoutParams(
+            android.widget.ScrollView.LayoutParams.WRAP_CONTENT,
+            android.widget.ScrollView.LayoutParams.WRAP_CONTENT));
 
         addDesktopShortcut(strip, "This PC", "🖥", "C:\\\\windows\\\\wfm.exe", "");
         addDesktopShortcut(strip, "File Explorer", "📁", "C:\\\\windows\\\\wfm.exe", "");
@@ -821,7 +821,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(100), Gravity.TOP);
+            dp(112), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.TOP | Gravity.START);
         rootView.addView(scroll, params);
     }
 
