@@ -102,7 +102,7 @@ jobs:
           echo "--- dependency tree against combined RootFS + downloaded ARM64 packages ---"
           mkdir -p /tmp/chrome-combined
           cp -a /tmp/rootfs/. /tmp/chrome-combined/
-          cp -a /tmp/chrome-runtime/. /tmp/chrome-combined/
+          cp -a -n /tmp/chrome-runtime/. /tmp/chrome-combined/ || true
           lddtree -a -R /tmp/chrome-combined /opt/google/chrome/chrome || true
           echo "--- resolved library paths ---"
           lddtree -l -R /tmp/chrome-combined /opt/google/chrome/chrome | sort -u || true
