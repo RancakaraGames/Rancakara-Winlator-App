@@ -1,3 +1,4 @@
+# Rebuilds bundle the latest successful patched Wine Explorer artifact.
 name: Build Rancakara Winlator APK
 
 on:
