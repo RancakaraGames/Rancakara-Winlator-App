@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class RootFSInstaller {
-    public static final byte LATEST_VERSION = 27; // Explorer desktop launcher and runtime module update
+    public static final byte LATEST_VERSION = 28; // Reinstall corrected vertical Wine Explorer payload
     public static final byte UPDATE_WINEPREFIX_VERSION = 16; // set it if main wine version change
     public static final String FILENAME = "rootfs.tzst";
     private static final String EXPLORER_DESKTOP_PATCH = "wine-explorer-10.10-vertical.tar.zst";
