@@ -100,8 +100,8 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 +        {
 +            indicator.left = (rect.left + rect.right - 24) / 2;
 +            indicator.right = indicator.left + 24;
-+            indicator.top = rect.bottom + 3;
-+            indicator.bottom = indicator.top + 3;
++            indicator.top = rect.bottom - 3;
++            indicator.bottom = rect.bottom;
 +            brush = CreateSolidBrush( RGB( 96, 165, 250 ) );
 +            FillRect( dis->hDC, &indicator, brush );
 +            DeleteObject( brush );
