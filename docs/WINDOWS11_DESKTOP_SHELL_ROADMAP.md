@@ -6,6 +6,13 @@ Rancakara Winlator should open into one familiar desktop session rather than mak
 
 Keep the existing Wine, Box64, XServer, graphics/audio drivers, input controls, and container implementation. Containers remain isolated runtime profiles in the background. The normal user flow starts with one default container; additional containers are optional.
 
+## Repository workflow
+
+- Keep `main` as the stable/default branch.
+- Use only `feature/windows11-desktop-shell` for ongoing Windows 11 desktop-shell work.
+- CI workflows for the APK and patched Wine Explorer now trigger only from `feature/windows11-desktop-shell`; the old runtime branch is no longer part of this workstream.
+- Do not create another feature branch for routine changes. Remove obsolete remote branches only after confirming they contain no unique commits; branch deletion is an administrative GitHub operation and is not available through the current repository write interface.
+
 ## Architecture decision
 
 The desktop and application windows must share the same XServer display and coordinate space. Do not implement the desktop as an Android Activity overlay above the XServer renderer: that would split input, focus, z-order, scaling, and window lifecycle between two unrelated systems.
