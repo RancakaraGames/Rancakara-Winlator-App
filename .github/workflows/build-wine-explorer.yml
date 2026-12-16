@@ -30,6 +30,7 @@ jobs:
           grep -n "RGB( 96, 165, 250 )" /tmp/wine/programs/explorer/systray.c
           grep -n "draw_startmenu_item" /tmp/wine/programs/explorer/startmenu.c
           grep -n "MIM_BACKGROUND" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "return menu_wndproc( hwnd, msg, wparam, lparam );" /tmp/wine/programs/explorer/systray.c
       - name: Configure Wine cross build
         run: |
           mkdir /tmp/wine-build
