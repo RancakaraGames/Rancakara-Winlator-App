@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/build-wine-explorer.yml
       - patches/wine-10.10-desktop-icons-vertical.patch
+      - patches/wine-10.10-startmenu-modern.patch
   workflow_dispatch:
 permissions:
   contents: read
