@@ -77,7 +77,9 @@ public abstract class WineStartMenuCreator {
             "7-Zip File Manager.lnk",
             "Control Panel.lnk",
             "Display Settings.lnk",
-            "Programs and Features.lnk"
+            "Programs and Features.lnk",
+            "Chrome.lnk",
+            "Google Chrome.lnk"
         };
         for (String name : duplicates) new File(desktopDir, name).delete();
     }
@@ -98,11 +100,32 @@ public abstract class WineStartMenuCreator {
         }
     }
 
+    private static boolean isChromeShortcut(String name) {
+        return name.equalsIgnoreCase("Chrome.lnk") ||
+               name.equalsIgnoreCase("Google Chrome.lnk");
+    }
+
+    private static void removeChromeShortcuts(File directory) {
+        File[] entries = directory.listFiles();
+        if (entries == null) return;
+
+        for (File entry : entries) {
+            if (entry.isDirectory()) {
+                removeChromeShortcuts(entry);
+                if (FileUtils.isEmpty(entry)) entry.delete();
+            }
+            else if (entry.isFile() && isChromeShortcut(entry.getName())) {
+                entry.delete();
+            }
+        }
+    }
+
     private static boolean isStartMenuOnlyShortcut(String name) {
         return name.equalsIgnoreCase("File Explorer.lnk") ||
                name.equalsIgnoreCase("Control Panel.lnk") ||
                name.equalsIgnoreCase("Display Settings.lnk") ||
-               name.equalsIgnoreCase("Programs and Features.lnk");
+               name.equalsIgnoreCase("Programs and Features.lnk") ||
+               isChromeShortcut(name);
     }
 
     private static void syncStartMenuShortcuts(File sourceDir, File desktopDir, String prefix) {
@@ -127,6 +150,11 @@ public abstract class WineStartMenuCreator {
 
         if (commonPrograms.isDirectory()) syncStartMenuShortcuts(commonPrograms, desktopDir, "");
         if (userPrograms.isDirectory()) syncStartMenuShortcuts(userPrograms, desktopDir, "");
+
+        // Chrome is launched from inside the Wine desktop, not through shortcuts.
+        removeChromeShortcuts(commonPrograms);
+        removeChromeShortcuts(userPrograms);
+        removeChromeShortcuts(desktopDir);
     }
 
     public static void create(Context context, Container container) {
