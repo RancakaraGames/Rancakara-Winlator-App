@@ -49,6 +49,7 @@ import com.winlator.contentdialog.VirGLConfigDialog;
 import com.winlator.contentdialog.WineD3DConfigDialog;
 import com.winlator.core.AppUtils;
 import com.winlator.core.DefaultVersion;
+import com.winlator.core.DesktopLaunchMode;
 import com.winlator.core.EnvVars;
 import com.winlator.core.FileUtils;
 import com.winlator.core.GeneralComponents;
@@ -240,7 +241,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         inputControlsManager = new InputControlsManager(this);
         xServer = new XServer(this, screenInfo);
         xServer.setWinHandler(winHandler);
-        final boolean[] flags = {false, shortcut != null || getIntent().hasExtra("exec_path")};
+        final boolean applicationLaunch = DesktopLaunchMode.isApplicationLaunch(shortcut != null, getIntent().hasExtra("exec_path"));
+        final boolean[] firstWindowShown = {false};
         xServer.windowManager.addOnWindowModificationListener(new WindowManager.OnWindowModificationListener() {
             @Override
             public void onUpdateWindowContent(Window window) {
@@ -249,13 +251,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             @Override
             public void onMapWindow(Window window) {
-                if (!flags[0] && window.isRenderable() && !window.getClassName().isEmpty()) {
+                if (!firstWindowShown[0] && window.isRenderable() && !window.getClassName().isEmpty()) {
                     updateCursorVisibility();
                     preloaderDialog.closeOnUiThread();
-                    flags[0] = true;
+                    firstWindowShown[0] = true;
                 }
 
-                if (flags[1] && window.attributes.isViewable() && window.isDesktopWindow()) {
+                if (applicationLaunch && window.attributes.isViewable() && window.isDesktopWindow()) {
                     window.attributes.setViewable(false);
                     if (window.attributes.isEnabled()) window.disableAllDescendants();
                 }
@@ -524,7 +526,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             if (container.getHUDMode() == FrameRating.Mode.FULL.ordinal()) envVars.put("X11_WND_GPU_INFO", "1");
 
             if (!nativeProgram) {
-                String desktopName = shortcut != null || getIntent().hasExtra("exec_path") ? "nogui" : "shell";
+                String desktopName = DesktopLaunchMode.isApplicationLaunch(shortcut != null, getIntent().hasExtra("exec_path")) ? "nogui" : "shell";
                 String guestExecutable = "wine explorer /desktop="+desktopName+","+xServer.screenInfo+" "+getWineStartCommand();
                 guestProgramLauncherComponent.setGuestExecutable(guestExecutable);
             }
