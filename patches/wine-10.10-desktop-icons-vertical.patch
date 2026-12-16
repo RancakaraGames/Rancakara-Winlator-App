@@ -138,15 +138,6 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
  
  static struct menu_item root_menu;
  static struct menu_item public_startmenu;
-@@ -258,6 +259,8 @@ static void destroy_menus(void)
- 
-     DestroyMenu(root_menu.menuhandle);
-     root_menu.menuhandle = NULL;
-+    if (menu_background) DeleteObject( menu_background );
-+    menu_background = NULL;
- 
-     while (!list_empty(&items))
-     {
 @@ -194,7 +197,9 @@ static struct menu_item* add_shell_item(struct menu_item* parent, LPITEMIDLIST pidl)
      if (!match)
      {
@@ -157,6 +148,15 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
          mii.dwTypeData = item->displayname;
          mii.dwItemData = (ULONG_PTR)item;
  
+@@ -258,6 +259,8 @@ static void destroy_menus(void)
+ 
+     DestroyMenu(root_menu.menuhandle);
+     root_menu.menuhandle = NULL;
++    if (menu_background) DeleteObject( menu_background );
++    menu_background = NULL;
+ 
+     while (!list_empty(&items))
+     {
 @@ -383,6 +388,49 @@ static void shut_down(HWND hwnd)
          ExitWindows(0, 0);
  }
