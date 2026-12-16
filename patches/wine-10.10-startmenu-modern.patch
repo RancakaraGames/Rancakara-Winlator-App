@@ -15,13 +15,6 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
          paint_taskbar_button( (const DRAWITEMSTRUCT *)lparam );
          break;
  
-@@ -1208,4 +1210,5 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
-     shell_traywnd_class.hIcon = LoadIconW( 0, (const WCHAR *)IDI_WINLOGO );
-     shell_traywnd_class.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_ARROW );
-+    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
-     tray_icon_class.hIcon = shell_traywnd_class.hIcon;
-     tray_icon_class.hCursor = shell_traywnd_class.hCursor;
-
 
 diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 --- a/programs/explorer/startmenu.c
