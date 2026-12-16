@@ -230,6 +230,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 -    mii.fMask = MIIM_STRING|MIIM_ID;
 +    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE;
 +    mii.fType = MFT_OWNERDRAW;
++    mii.dwItemData = 0;
      mii.dwTypeData = label;
      mii.wID = MENU_ID_RUN;
      InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
@@ -239,6 +240,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 -    mii.fMask = MIIM_STRING|MIIM_ID;
 +    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE;
 +    mii.fType = MFT_OWNERDRAW;
++    mii.dwItemData = 0;
      mii.dwTypeData = label;
      mii.wID = MENU_ID_EXIT;
      InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
