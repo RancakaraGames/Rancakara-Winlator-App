@@ -1,0 +1,64 @@
+# Windows 11-style Desktop Shell Roadmap
+
+## Product direction
+
+Rancakara Winlator should open into one familiar desktop session rather than making users manage containers as their primary interface. The visual target is a Windows 11-inspired desktop, not a claim that the runtime is Microsoft Windows.
+
+Keep the existing Wine, Box64, XServer, graphics/audio drivers, input controls, and container implementation. Containers remain isolated runtime profiles in the background. The normal user flow starts with one default container; additional containers are optional.
+
+## Architecture decision
+
+The desktop and application windows must share the same XServer display and coordinate space. Do not implement the desktop as an Android Activity overlay above the XServer renderer: that would split input, focus, z-order, scaling, and window lifecycle between two unrelated systems.
+
+The current session starts Wine Explorer with `wine explorer /desktop=shell`. The Android `XServerDisplayActivity` already observes XServer window map/unmap/content/geometry events, and the XServer `WindowManager` owns the window tree, focus, and stacking order. Any future shell work must preserve those paths.
+
+## Existing implementation facts
+
+- `XServerDisplayActivity` creates the XServer and registers a `WindowManager.OnWindowModificationListener`.
+- The listener already receives map, unmap, content, geometry, and z-order changes.
+- `WindowManager` maintains the X11 root window, child windows, focus, and stacking order.
+- `DesktopHelper` sets XServer focus and forwards focus to WinHandler for application windows.
+- `WineThemeManager` writes Wine registry colors and a BMP wallpaper. It does not implement a modern Start menu, taskbar, Explorer, or window manager.
+- Wine's current Explorer desktop/taskbar is the existing shell. The vertical desktop icon patch is independent of a modern shell.
+
+## Required behavior
+
+1. Desktop: wallpaper, left-aligned desktop icons, selection, context menu, refresh, and shortcuts.
+2. Taskbar: Start, Search, pinned/running apps, active-window indication, system tray, clock, and notifications.
+3. Start menu: installed apps, search, pinned items, user/profile actions, and power/session actions.
+4. File Explorer: drives, folders, navigation, file operations, and launching supported EXE/MSI files.
+5. Window behavior: focus, activation, minimize, restore, maximize, close, move, resize, and Alt+Tab.
+6. Settings: display size, input, audio, graphics/runtime settings, and desktop personalization.
+7. Container UX: create one default container on first use; make extra containers optional; do not run multiple containers concurrently by default.
+
+## Implementation constraints
+
+- Do not remove or bypass XServer window management, WinHandler, or the existing input pipeline.
+- Do not replace Wine/Box64 or graphics/audio drivers as part of the shell redesign.
+- Do not delete the existing Wine Explorer shell until a replacement can launch, manage windows, and recover from failures.
+- Do not claim Windows 11 compatibility; describe the interface as Windows 11-inspired and retain Wine compatibility caveats.
+- Preserve direct EXE/shortcut launch behavior and the existing no-GUI path used for launching a single program.
+- Optimize for mid-range Android devices: one active container, bounded background work, and no unnecessary duplicate desktop rendering.
+
+## Delivery gates
+
+### Phase A — shell foundation
+- Confirm the current Wine Explorer desktop/taskbar lifecycle and the exact XServer renderer composition order.
+- Define a replaceable shell boundary and a safe fallback to the current Wine Explorer desktop.
+- Add automated build/static checks without changing the current runtime behavior.
+
+### Phase B — desktop and taskbar
+- Implement shell windows as clients inside the existing XServer display, or extend the Wine shell itself.
+- Verify pointer/touch hit testing, focus, stacking, and window resize behavior before adding more UI.
+
+### Phase C — Start menu and Explorer
+- Add real application enumeration and shortcut launch integration.
+- Reuse existing container filesystem paths and launcher code; do not create a second unrelated app registry.
+
+### Phase D — settings and polish
+- Add settings, notifications, accessibility/scaling, and optional desktop personalization.
+- Test on actual Android hardware before marking runtime behavior complete.
+
+## Current status
+
+Planning and source inspection only. No modern shell has been implemented yet. No APK has been built or tested for this roadmap.
