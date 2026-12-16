@@ -73,7 +73,6 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
          if (win->visible && right - pos >= width)
          {
              SetWindowPos( win->button, 0, pos, 0, width, tray_height,
-
 @@ -990,17 +990,38 @@ static void paint_taskbar_button( const DRAWITEMSTRUCT *dis )
  {
      RECT rect;
