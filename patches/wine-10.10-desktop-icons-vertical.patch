@@ -17,3 +17,70 @@ to one keeps pointer selection aligned with the vertical layout.
 +    launchers_per_row = 1;
  
      hr = SHGetKnownFolderPath( &FOLDERID_Desktop, KF_FLAG_CREATE, NULL, &desktop_folder );
+
+diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
+index 0000000..0000000 100644
+--- a/programs/explorer/systray.c
++++ b/programs/explorer/systray.c
+@@ -1060,33 +1060,43 @@ static void sync_taskbar_buttons(void)
+ {
+     struct taskbar_button *win;
+-    int pos = 0, count = 0;
++    int count = 0, pos, total_width;
+     int width = taskbar_button_width;
+     int right = tray_width - nb_displayed * icon_cx;
+     HWND foreground = GetAncestor( GetForegroundWindow(), GA_ROOTOWNER );
+ 
+     if (!enable_taskbar) return;
+     if (!IsWindowVisible( tray_window )) return;
+ 
+     LIST_FOR_EACH_ENTRY( win, &taskbar_buttons, struct taskbar_button, entry )
+     {
+-        if (!win->hwnd)  /* start button */
+-        {
+-            SetWindowPos( win->button, 0, pos, 0, start_button_width, tray_height,
+-                          SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW );
+-            pos += start_button_width;
+-            continue;
+-        }
++        if (!win->hwnd) continue;
+         win->active = (win->hwnd == foreground);
+         win->visible = IsWindowVisible( win->hwnd ) && !GetWindow( win->hwnd, GW_OWNER );
+         if (win->visible) count++;
+     }
+ 
+     /* shrink buttons if space is tight */
+-    if (count && (count * width > right - pos))
+-        width = max( taskbar_button_width / 4, (right - pos) / count );
++    if (count && (count * width > right - start_button_width))
++        width = max( taskbar_button_width / 4, (right - start_button_width) / count );
++
++    /* Keep the Start button and running applications centered as one group,
++     * leaving the notification area aligned to the right edge. */
++    total_width = start_button_width + count * width;
++    pos = max( 0, (right - total_width) / 2 );
+ 
+     LIST_FOR_EACH_ENTRY( win, &taskbar_buttons, struct taskbar_button, entry )
+     {
+-        if (!win->hwnd) continue;  /* start button */
++        if (!win->hwnd)
++        {
++            SetWindowPos( win->button, 0, pos, 0, start_button_width, tray_height,
++                          SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW );
++            pos += start_button_width;
++            continue;
++        }
+         if (win->visible && right - pos >= width)
+         {
+             SetWindowPos( win->button, 0, pos, 0, width, tray_height,
+@@ -1125,7 +1135,9 @@ static void do_show_systray(void)
+     tray_width = GetSystemMetrics( SM_CXSCREEN );
+-    tray_height = max( icon_cy, size.cy );
++    tray_height = max( icon_cy + 12, size.cy + 12 );
+     start_button_width = size.cx;
+@@ -1230,6 +1242,7 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
+     shell_traywnd_class.hIcon = LoadIconW( 0, (const WCHAR *)IDI_WINLOGO );
+     shell_traywnd_class.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_ARROW );
++    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
+     tray_icon_class.hIcon = shell_traywnd_class.hIcon;
+     tray_icon_class.hCursor = shell_traywnd_class.hCursor;
