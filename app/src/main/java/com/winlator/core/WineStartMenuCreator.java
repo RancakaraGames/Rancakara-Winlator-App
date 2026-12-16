@@ -99,7 +99,8 @@ public abstract class WineStartMenuCreator {
     }
 
     private static boolean isStartMenuOnlyShortcut(String name) {
-        return name.equalsIgnoreCase("Control Panel.lnk") ||
+        return name.equalsIgnoreCase("File Explorer.lnk") ||
+               name.equalsIgnoreCase("Control Panel.lnk") ||
                name.equalsIgnoreCase("Display Settings.lnk") ||
                name.equalsIgnoreCase("Programs and Features.lnk");
     }
