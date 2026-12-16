@@ -4,7 +4,6 @@ Subject: [PATCH] explorer: arrange desktop launchers in one vertical column
 Apply to Wine 10.10 programs/explorer/desktop.c.
 The launcher hit-testing code uses launchers_per_row too, so setting it
 to one keeps pointer selection aligned with the vertical layout.
-
 diff --git a/programs/explorer/desktop.c b/programs/explorer/desktop.c
 --- a/programs/explorer/desktop.c
 +++ b/programs/explorer/desktop.c
@@ -18,7 +17,6 @@ diff --git a/programs/explorer/desktop.c b/programs/explorer/desktop.c
 +    launchers_per_row = 1;
  
      hr = SHGetKnownFolderPath( &FOLDERID_Desktop, KF_FLAG_CREATE, NULL, &desktop_folder );
-
 diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 --- a/programs/explorer/systray.c
 +++ b/programs/explorer/systray.c
@@ -134,7 +132,6 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 +    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
      tray_icon_class.hIcon = shell_traywnd_class.hIcon;
      tray_icon_class.hCursor = shell_traywnd_class.hCursor;
-
 diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
