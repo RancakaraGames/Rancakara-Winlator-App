@@ -98,6 +98,12 @@ public abstract class WineStartMenuCreator {
         }
     }
 
+    private static boolean isStartMenuOnlyShortcut(String name) {
+        return name.equalsIgnoreCase("Control Panel.lnk") ||
+               name.equalsIgnoreCase("Display Settings.lnk") ||
+               name.equalsIgnoreCase("Programs and Features.lnk");
+    }
+
     private static void syncStartMenuShortcuts(File sourceDir, File desktopDir, String prefix) {
         File[] entries = sourceDir.listFiles();
         if (entries == null) return;
@@ -107,7 +113,7 @@ public abstract class WineStartMenuCreator {
                 String childPrefix = prefix.isEmpty() ? entry.getName()+" - " : prefix+entry.getName()+" - ";
                 syncStartMenuShortcuts(entry, desktopDir, childPrefix);
             }
-            else if (entry.isFile() && entry.getName().toLowerCase().endsWith(".lnk")) {
+            else if (entry.isFile() && entry.getName().toLowerCase().endsWith(".lnk") && !isStartMenuOnlyShortcut(entry.getName())) {
                 copyShortcut(entry, new File(desktopDir, prefix+entry.getName()));
             }
         }
