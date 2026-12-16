@@ -21,7 +21,7 @@ to one keeps pointer selection aligned with the vertical layout.
 diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 --- a/programs/explorer/systray.c
 +++ b/programs/explorer/systray.c
-@@ -803,33 +803,43 @@ static void sync_taskbar_buttons(void)
+@@ -803,34 +803,39 @@ static void sync_taskbar_buttons(void)
  {
      struct taskbar_button *win;
 -    int pos = 0, count = 0;
@@ -72,12 +72,12 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
          if (win->visible && right - pos >= width)
          {
              SetWindowPos( win->button, 0, pos, 0, width, tray_height,
-@@ -1092,6 +1092,6 @@ static void do_show_systray(void)
+@@ -1092,3 +1092,3 @@ static void do_show_systray(void)
      tray_width = GetSystemMetrics( SM_CXSCREEN );
 -    tray_height = max( icon_cy, size.cy );
 +    tray_height = max( icon_cy + 12, size.cy + 12 );
      start_button_width = size.cx;
-@@ -1208,6 +1208,7 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
+@@ -1208,4 +1208,5 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
      shell_traywnd_class.hIcon = LoadIconW( 0, (const WCHAR *)IDI_WINLOGO );
      shell_traywnd_class.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_ARROW );
 +    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
