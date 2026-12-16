@@ -2,7 +2,6 @@ name: Build patched Wine Explorer 10.10
 on:
   push:
     branches:
-      - feature/arm64-linux-app-runtime
       - feature/windows11-desktop-shell
     paths:
       - .github/workflows/build-wine-explorer.yml
