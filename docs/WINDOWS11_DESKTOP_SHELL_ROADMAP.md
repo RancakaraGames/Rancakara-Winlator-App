@@ -61,4 +61,20 @@ The current session starts Wine Explorer with `wine explorer /desktop=shell`. Th
 
 ## Current status
 
-Planning and source inspection only. No modern shell has been implemented yet. No APK has been built or tested for this roadmap.
+### Completed foundation work
+- Source inspection confirmed that Wine Explorer is the current desktop/taskbar shell and that the Android app renders XServer windows through the existing renderer.
+- Added a dedicated launch-mode helper so a normal session shows the desktop while shortcut/EXE launches retain the no-desktop path.
+- Added four unit tests for launch-mode selection.
+- The APK workflow now runs `testDebugUnitTest` before assembling the debug APK.
+- A baseline debug APK build completed successfully on this branch (workflow run 49895797555). This baseline contains the existing Wine desktop; it is not a completed Windows 11 shell.
+
+### In progress
+- Phase B taskbar groundwork is being implemented in the Wine 10.10 Explorer source patch: center the Start/running-app button group, leave notification icons on the right, increase taskbar height, and use a dark taskbar surface.
+- The Wine Explorer cross-build and dependent APK build are running in GitHub Actions for the updated patch. The patch has not yet passed CI at the time this status was written.
+
+### Not yet implemented or verified
+- A redesigned Start menu, Windows 11-style File Explorer, Settings experience, notification center, and complete window-management polish.
+- Full device testing for touch, focus, stacking, resizing, memory use, and GPU load.
+- Final APK packaging and delivery as a completed Windows 11-inspired release.
+
+Do not describe the current build as Windows 11-ready until the remaining shell components and Android device validation are complete.
