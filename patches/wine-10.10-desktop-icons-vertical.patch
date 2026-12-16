@@ -83,3 +83,46 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 +    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
      tray_icon_class.hIcon = shell_traywnd_class.hIcon;
      tray_icon_class.hCursor = shell_traywnd_class.hCursor;
+
+@@ -990,18 +990,39 @@ static void paint_taskbar_button( const DRAWITEMSTRUCT *dis )
+ {
+     RECT rect;
++    RECT indicator;
+     UINT flags = DC_TEXT;
+     struct taskbar_button *win = find_taskbar_button( LongToHandle( dis->CtlID ));
++    HBRUSH brush;
++    COLORREF background;
+ 
+     if (!win) return;
+     GetClientRect( dis->hwndItem, &rect );
+-    DrawFrameControl( dis->hDC, &rect, DFC_BUTTON, DFCS_BUTTONPUSH | DFCS_ADJUSTRECT |
+-                      ((dis->itemState & ODS_SELECTED) ? DFCS_PUSHED : 0 ));
++    background = (dis->itemState & (ODS_SELECTED | ODS_HOTLIGHT)) ?
++                 RGB( 53, 63, 82 ) : RGB( 31, 38, 52 );
++    brush = CreateSolidBrush( background );
++    FillRect( dis->hDC, &rect, brush );
++    DeleteObject( brush );
+     if (win->hwnd)
+     {
+         flags |= win->active ? DC_ACTIVE : DC_INBUTTON;
++        InflateRect( &rect, -8, -2 );
+         DrawCaptionTempW( win->hwnd, dis->hDC, &rect, 0, 0, NULL, flags );
++        if (win->active)
++        {
++            indicator.left = (rect.left + rect.right - 24) / 2;
++            indicator.right = indicator.left + 24;
++            indicator.top = rect.bottom + 3;
++            indicator.bottom = indicator.top + 3;
++            brush = CreateSolidBrush( RGB( 96, 165, 250 ) );
++            FillRect( dis->hDC, &indicator, brush );
++            DeleteObject( brush );
++        }
+     }
+     else  /* start button */
+-        DrawCaptionTempW( 0, dis->hDC, &rect, 0, 0, start_label, flags | DC_INBUTTON | DC_ICON );
++    {
++        SetBkMode( dis->hDC, TRANSPARENT );
++        SetTextColor( dis->hDC, RGB( 245, 247, 250 ) );
++        DrawTextW( dis->hDC, start_label, -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE );
++    }
+ }
