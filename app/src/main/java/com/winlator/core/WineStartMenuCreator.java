@@ -74,7 +74,10 @@ public abstract class WineStartMenuCreator {
         String[] duplicates = {
             "File Explorer.lnk",
             "Computer.lnk",
-            "7-Zip File Manager.lnk"
+            "7-Zip File Manager.lnk",
+            "Control Panel.lnk",
+            "Display Settings.lnk",
+            "Programs and Features.lnk"
         };
         for (String name : duplicates) new File(desktopDir, name).delete();
     }
