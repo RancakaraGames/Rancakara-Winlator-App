@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/arm64-linux-app-runtime
+      - feature/windows11-desktop-shell
     paths:
       - .github/workflows/build-wine-explorer.yml
       - patches/wine-10.10-desktop-icons-vertical.patch
