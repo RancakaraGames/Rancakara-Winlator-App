@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/arm64-linux-app-runtime
+      - feature/windows11-desktop-shell
     paths:
       - app/**
       - .github/workflows/build-apk.yml
