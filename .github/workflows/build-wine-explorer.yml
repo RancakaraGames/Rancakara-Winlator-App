@@ -23,8 +23,8 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 --branch wine-10.10 https://github.com/wine-mirror/wine.git /tmp/wine
-          git -C /tmp/wine apply --recount --check "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
-          git -C /tmp/wine apply --recount "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
+          git -C /tmp/wine apply --check "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
+          git -C /tmp/wine apply "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
           grep -n -A2 -B2 "Keep desktop launchers in a single vertical column" /tmp/wine/programs/explorer/desktop.c
           grep -n -A2 -B2 "Keep the Start button and running applications centered" /tmp/wine/programs/explorer/systray.c
           grep -n "RGB( 96, 165, 250 )" /tmp/wine/programs/explorer/systray.c
