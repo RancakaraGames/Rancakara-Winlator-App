@@ -101,8 +101,8 @@ public abstract class WineStartMenuCreator {
     }
 
     private static boolean isChromeShortcut(String name) {
-        return name.equalsIgnoreCase("Chrome.lnk") ||
-               name.equalsIgnoreCase("Google Chrome.lnk");
+        String lowerName = name.toLowerCase();
+        return lowerName.endsWith(".lnk") && lowerName.contains("chrome");
     }
 
     private static void removeChromeShortcuts(File directory) {
