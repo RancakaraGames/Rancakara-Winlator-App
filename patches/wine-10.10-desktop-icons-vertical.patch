@@ -120,13 +120,6 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 -    tray_height = max( icon_cy, size.cy );
 +    tray_height = max( icon_cy + 12, size.cy + 12 );
      start_button_width = size.cx;
-@@ -1208,4 +1208,5 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
-     shell_traywnd_class.hIcon = LoadIconW( 0, (const WCHAR *)IDI_WINLOGO );
-     shell_traywnd_class.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_ARROW );
-+    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
-     tray_icon_class.hIcon = shell_traywnd_class.hIcon;
-     tray_icon_class.hCursor = shell_traywnd_class.hCursor;
-
 @@ -1145,7 +1145,9 @@ static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
  
      case WM_DRAWITEM:
@@ -135,6 +128,13 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
          paint_taskbar_button( (const DRAWITEMSTRUCT *)lparam );
          break;
  
+@@ -1208,4 +1208,5 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
+     shell_traywnd_class.hIcon = LoadIconW( 0, (const WCHAR *)IDI_WINLOGO );
+     shell_traywnd_class.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_ARROW );
++    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
+     tray_icon_class.hIcon = shell_traywnd_class.hIcon;
+     tray_icon_class.hCursor = shell_traywnd_class.hCursor;
+
 diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
