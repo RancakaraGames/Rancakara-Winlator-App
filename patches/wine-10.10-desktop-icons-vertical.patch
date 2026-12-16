@@ -5,6 +5,7 @@ Apply to Wine 10.10 programs/explorer/desktop.c.
 The launcher hit-testing code uses launchers_per_row too, so setting it
 to one keeps pointer selection aligned with the vertical layout.
 
+diff --git a/programs/explorer/desktop.c b/programs/explorer/desktop.c
 --- a/programs/explorer/desktop.c
 +++ b/programs/explorer/desktop.c
 @@ -586,7 +586,7 @@ static void initialize_launchers( HWND hwnd )
