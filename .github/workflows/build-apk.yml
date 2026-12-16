@@ -9,6 +9,7 @@ on:
       - feature/windows11-desktop-shell
     paths:
       - app/**
+      - patches/**
       - .github/workflows/build-apk.yml
       - gradle/**
       - build.gradle
