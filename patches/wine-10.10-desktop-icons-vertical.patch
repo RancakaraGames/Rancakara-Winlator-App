@@ -236,7 +236,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
      LoadStringW(NULL, IDS_RUN, label, ARRAY_SIZE(label));
      mii.cbSize = sizeof(mii);
 -    mii.fMask = MIIM_STRING|MIIM_ID;
-+    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE;
++    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE|MIIM_DATA;
 +    mii.fType = MFT_OWNERDRAW;
 +    mii.dwItemData = 0;
      mii.dwTypeData = label;
@@ -246,7 +246,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
  
      LoadStringW(NULL, IDS_EXIT_LABEL, label, ARRAY_SIZE(label));
 -    mii.fMask = MIIM_STRING|MIIM_ID;
-+    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE;
++    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE|MIIM_DATA;
 +    mii.fType = MFT_OWNERDRAW;
 +    mii.dwItemData = 0;
      mii.dwTypeData = label;
