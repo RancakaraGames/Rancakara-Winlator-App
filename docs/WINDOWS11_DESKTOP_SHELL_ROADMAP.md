@@ -77,10 +77,10 @@ The current session starts Wine Explorer with `wine explorer /desktop=shell`. Th
 
 ### In progress
 - Phase B taskbar groundwork is implemented in the Wine 10.10 Explorer source patch: center the Start/running-app button group, leave notification icons on the right, increase taskbar height, use a dark taskbar surface, draw flat dark buttons, and show a blue active-window indicator.
-- The earlier centered-taskbar patch passed Wine Explorer cross-compilation and the dependent Android APK build (workflow runs 49922224534 and 49922224634). The later flat-button/active-indicator refinement has been committed but has not yet passed a fresh CI run.
+- The centered-taskbar, dark flat-button, and blue active-indicator patch passed Wine Explorer cross-compilation and the dependent Android APK build (workflow runs 49933326713 and 49933326757, commit `cee1db2663625a9e81db37109c5d1681cf12aee2`). The APK workflow also passed `testDebugUnitTest` and `assembleDebug`.
 
 ### Not yet implemented or verified
-- A redesigned Start menu, Windows 11-style File Explorer, Settings experience, notification center, and complete window-management polish.
+- A redesigned Start menu, Windows 11-style File Explorer, Settings experience, notification center, and complete window-management polish. The next implementation target is the Start menu inside Wine Explorer, reusing Wine's existing shell-folder enumeration and shortcut-launch path.
 - Full device testing for touch, focus, stacking, resizing, memory use, and GPU load.
 - Final APK packaging and delivery as a completed Windows 11-inspired release.
 
