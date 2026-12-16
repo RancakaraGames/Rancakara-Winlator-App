@@ -4,6 +4,9 @@ Subject: [PATCH] explorer: modernize Wine Start menu drawing
 Use the existing shell folder enumeration and shortcut execution path,
 while drawing the Start menu with a dark, flat visual style.
 
+diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
+--- a/programs/explorer/systray.c
++++ b/programs/explorer/systray.c
 @@ -1145,5 +1145,7 @@ static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
  
      case WM_DRAWITEM:
@@ -18,6 +21,7 @@ while drawing the Start menu with a dark, flat visual style.
 +    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
      tray_icon_class.hIcon = shell_traywnd_class.hIcon;
      tray_icon_class.hCursor = shell_traywnd_class.hCursor;
+
 
 diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 --- a/programs/explorer/startmenu.c
