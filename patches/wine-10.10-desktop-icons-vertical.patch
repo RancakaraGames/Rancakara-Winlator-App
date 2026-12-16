@@ -19,10 +19,9 @@ to one keeps pointer selection aligned with the vertical layout.
      hr = SHGetKnownFolderPath( &FOLDERID_Desktop, KF_FLAG_CREATE, NULL, &desktop_folder );
 
 diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
-index 0000000..0000000 100644
 --- a/programs/explorer/systray.c
 +++ b/programs/explorer/systray.c
-@@ -1060,33 +1060,43 @@ static void sync_taskbar_buttons(void)
+@@ -803,33 +803,43 @@ static void sync_taskbar_buttons(void)
  {
      struct taskbar_button *win;
 -    int pos = 0, count = 0;
