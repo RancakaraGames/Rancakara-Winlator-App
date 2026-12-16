@@ -127,6 +127,14 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
      tray_icon_class.hIcon = shell_traywnd_class.hIcon;
      tray_icon_class.hCursor = shell_traywnd_class.hCursor;
 
+@@ -1145,7 +1145,9 @@ static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
+ 
+     case WM_DRAWITEM:
++        if (((DRAWITEMSTRUCT *)lparam)->CtlType == ODT_MENU)
++            return menu_wndproc( hwnd, msg, wparam, lparam );
+         paint_taskbar_button( (const DRAWITEMSTRUCT *)lparam );
+         break;
+ 
 diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
