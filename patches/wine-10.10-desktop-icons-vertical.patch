@@ -73,7 +73,7 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
          if (win->visible && right - pos >= width)
          {
              SetWindowPos( win->button, 0, pos, 0, width, tray_height,
-@@ -990,17 +995,38 @@ static void paint_taskbar_button( const DRAWITEMSTRUCT *dis )
+@@ -990,17 +990,38 @@ static void paint_taskbar_button( const DRAWITEMSTRUCT *dis )
  {
      RECT rect;
 +    RECT indicator;
@@ -115,148 +115,14 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 +        DrawTextW( dis->hDC, start_label, -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE );
 +    }
  }
-@@ -1092,3 +1118,3 @@ static void do_show_systray(void)
+@@ -1092,3 +1092,3 @@ static void do_show_systray(void)
      tray_width = GetSystemMetrics( SM_CXSCREEN );
 -    tray_height = max( icon_cy, size.cy );
 +    tray_height = max( icon_cy + 12, size.cy + 12 );
      start_button_width = size.cx;
-@@ -1145,5 +1171,7 @@ static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
- 
-     case WM_DRAWITEM:
-+        if (((DRAWITEMSTRUCT *)lparam)->CtlType == ODT_MENU)
-+            return menu_wndproc( hwnd, msg, wparam, lparam );
-         paint_taskbar_button( (const DRAWITEMSTRUCT *)lparam );
-         break;
- 
-@@ -1208,4 +1236,5 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
+@@ -1208,4 +1208,5 @@ void initialize_systray( BOOL arg_using_root, BOOL arg_enable_shell, BOOL arg_show_systray, BOOL arg_no_tray_items )
      shell_traywnd_class.hIcon = LoadIconW( 0, (const WCHAR *)IDI_WINLOGO );
      shell_traywnd_class.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_ARROW );
 +    shell_traywnd_class.hbrBackground = CreateSolidBrush( RGB( 31, 38, 52 ) );
      tray_icon_class.hIcon = shell_traywnd_class.hIcon;
      tray_icon_class.hCursor = shell_traywnd_class.hCursor;
-
-diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
---- a/programs/explorer/startmenu.c
-+++ b/programs/explorer/startmenu.c
-@@ -38,6 +38,7 @@ struct menu_item
- };
- 
- static struct list items = LIST_INIT(items);
-+static HBRUSH menu_background;
- 
- static struct menu_item root_menu;
- static struct menu_item public_startmenu;
-@@ -194,7 +195,8 @@ static struct menu_item* add_shell_item(struct menu_item* parent, LPITEMIDLIST pidl)
-     if (!match)
-     {
-         /* no existing item with the same name; just add it */
--        mii.fMask = MIIM_STRING|MIIM_DATA;
-+        mii.fMask = MIIM_STRING|MIIM_DATA|MIIM_FTYPE;
-+        mii.fType = MFT_OWNERDRAW;
-         mii.dwTypeData = item->displayname;
-         mii.dwItemData = (ULONG_PTR)item;
- 
-@@ -258,6 +260,8 @@ static void destroy_menus(void)
- 
-     DestroyMenu(root_menu.menuhandle);
-     root_menu.menuhandle = NULL;
-+    if (menu_background) DeleteObject( menu_background );
-+    menu_background = NULL;
- 
-     while (!list_empty(&items))
-     {
-@@ -383,10 +387,66 @@ static void shut_down(HWND hwnd)
-         ExitWindows(0, 0);
- }
- 
-+static void draw_startmenu_item(const DRAWITEMSTRUCT *dis)
-+{
-+    struct menu_item *item = (struct menu_item *)dis->itemData;
-+    WCHAR label[64] = {0};
-+    RECT rect = dis->rcItem;
-+    HBRUSH brush;
-+    COLORREF background;
-+
-+    if (item && item->displayname)
-+        lstrcpynW(label, item->displayname, ARRAY_SIZE(label));
-+    else if (dis->itemID == MENU_ID_RUN)
-+        LoadStringW(NULL, IDS_RUN, label, ARRAY_SIZE(label));
-+    else if (dis->itemID == MENU_ID_EXIT)
-+        LoadStringW(NULL, IDS_EXIT_LABEL, label, ARRAY_SIZE(label));
-+
-+    background = (dis->itemState & ODS_SELECTED) ?
-+                 RGB( 53, 63, 82 ) : RGB( 31, 38, 52 );
-+    brush = CreateSolidBrush( background );
-+    FillRect( dis->hDC, &rect, brush );
-+    DeleteObject( brush );
-+
-+    InflateRect( &rect, -14, 0 );
-+    SetBkMode( dis->hDC, TRANSPARENT );
-+    SetTextColor( dis->hDC, RGB( 245, 247, 250 ) );
-+    DrawTextW( dis->hDC, label, -1, &rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS );
-+
-+    if (item && item->folder)
-+    {
-+        SetTextColor( dis->hDC, RGB( 156, 171, 192 ) );
-+        DrawTextW( dis->hDC, L">", 1, &rect, DT_RIGHT | DT_VCENTER | DT_SINGLELINE );
-+    }
-+}
-+
- LRESULT menu_wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
- {
-     switch (msg)
-     {
-+    case WM_MEASUREITEM:
-+        {
-+            MEASUREITEMSTRUCT *measure = (MEASUREITEMSTRUCT *)lparam;
-+            if (measure->CtlType == ODT_MENU)
-+            {
-+                measure->itemWidth = 240;
-+                measure->itemHeight = 36;
-+                return TRUE;
-+            }
-+        }
-+        break;
-+
-+    case WM_DRAWITEM:
-+        {
-+            DRAWITEMSTRUCT *draw = (DRAWITEMSTRUCT *)lparam;
-+            if (draw->CtlType == ODT_MENU)
-+            {
-+                draw_startmenu_item( draw );
-+                return TRUE;
-+            }
-+        }
-+        break;
-+
-     case WM_INITMENUPOPUP:
-         {
-             HMENU hmenu = (HMENU)wparam;
-@@ -454,6 +514,8 @@ void do_startmenu(HWND hwnd)
-     LoadStringW(NULL, IDS_RUN, label, ARRAY_SIZE(label));
-     mii.cbSize = sizeof(mii);
--    mii.fMask = MIIM_STRING|MIIM_ID;
-+    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE|MIIM_DATA;
-+    mii.fType = MFT_OWNERDRAW;
-+    mii.dwItemData = 0;
-     mii.dwTypeData = label;
-     mii.wID = MENU_ID_RUN;
-     InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
-@@ -465,11 +527,15 @@ void do_startmenu(HWND hwnd)
- 
-     LoadStringW(NULL, IDS_EXIT_LABEL, label, ARRAY_SIZE(label));
--    mii.fMask = MIIM_STRING|MIIM_ID;
-+    mii.fMask = MIIM_STRING|MIIM_ID|MIIM_FTYPE|MIIM_DATA;
-+    mii.fType = MFT_OWNERDRAW;
-+    mii.dwItemData = 0;
-     mii.dwTypeData = label;
-     mii.wID = MENU_ID_EXIT;
-     InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
- 
-     mi.cbSize = sizeof(mi);
--    mi.fMask = MIM_STYLE;
-+    mi.fMask = MIM_STYLE|MIM_BACKGROUND;
-     mi.dwStyle = MNS_NOTIFYBYPOS;
-+    menu_background = CreateSolidBrush( RGB( 31, 38, 52 ) );
-+    mi.hbrBack = menu_background;
-     SetMenuInfo(root_menu.menuhandle, &mi);
