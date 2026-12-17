@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Regression tests for the Wine Start panel source injector."""
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+INJECTOR = ROOT / "scripts" / "apply-wine-startmenu-panel.py"
+
+
+class StartPanelInjectorTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = pathlib.Path(self.temp.name)
+        self.patch = self.root / "panel.patch"
+        self.source = self.root / "startmenu.c"
+        self.patch.write_text(
+            "--- a/startmenu.c\n"
+            "+++ b/startmenu.c\n"
+            "@@ -10,1 +10,5 @@\n"
+            "-void do_startmenu(HWND hwnd)\n"
+            "+static void helper(void) { }\n"
+            "+static void launch(void) { }\n"
+            "+void do_startmenu(HWND hwnd)\n"
+            "@@ -11,1 +15,3 @@\n"
+            " {\n"
+            "+    show_start_panel(hwnd);\n"
+            "+    return;\n",
+            encoding="utf-8",
+        )
+        self.source.write_text("void do_startmenu(HWND hwnd)\n{\n    old_menu();\n}\n",
+                               encoding="utf-8")
+
+    def run_injector(self):
+        return subprocess.run(
+            [sys.executable, str(INJECTOR), str(self.patch), str(self.source)],
+            text=True, capture_output=True, check=False,
+        )
+
+    def test_inserts_helpers_and_routes_start_command_once(self):
+        result = self.run_injector()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        source = self.source.read_text(encoding="utf-8")
+        self.assertIn("static void helper(void)", source)
+        self.assertIn("void do_startmenu(HWND hwnd)\n{\n    show_start_panel(hwnd);\n    return;", source)
+        self.assertEqual(source.count("show_start_panel(hwnd);"), 1)
+
+    def test_refuses_duplicate_injection(self):
+        self.assertEqual(self.run_injector().returncode, 0)
+        result = self.run_injector()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("already appears to be applied", result.stderr)
+
+    def test_keeps_shortcut_display_name_without_trailing_dot(self):
+        # Windows .lnk filename length is four characters longer than its visible name.
+        patch = self.patch.read_text(encoding="utf-8").replace(
+            "+static void helper(void) { }",
+            "+lstrcpynW(name, filename, min(length - 3, MAX_PATH));",
+        )
+        self.patch.write_text(patch, encoding="utf-8")
+        result = self.run_injector()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        source = self.source.read_text(encoding="utf-8")
+        self.assertIn("lstrcpynW(name, filename, min(length - 3, MAX_PATH));", source)
+        self.assertNotIn("min(length - 2, MAX_PATH)", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
