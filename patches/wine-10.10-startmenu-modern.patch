@@ -24,15 +24,12 @@ diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -38,6 +38,7 @@ struct menu_item
+@@ -47,11 +47,14 @@ struct menu_item
  };
  
  static struct list items = LIST_INIT(items);
 +static HBRUSH menu_background;
  
- static struct menu_item root_menu;
- static struct menu_item public_startmenu;
-@@ -51,7 +52,9 @@ static struct menu_item root_menu;
  static struct menu_item root_menu;
  static struct menu_item public_startmenu;
  static struct menu_item user_startmenu;
