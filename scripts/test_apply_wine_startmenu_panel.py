@@ -63,7 +63,7 @@ class StartPanelInjectorTest(unittest.TestCase):
     def test_patch_hunk_line_counts_match_content(self):
         patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8").splitlines()
         hunk_index = next(i for i, line in enumerate(patch) if line.startswith("@@ "))
-        match = re.search(r"@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@", patch[hunk_index])
+        match = re.search(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch[hunk_index])
         self.assertIsNotNone(match, patch[hunk_index])
         added = removed = 0
         for line in patch[hunk_index + 1:]:
