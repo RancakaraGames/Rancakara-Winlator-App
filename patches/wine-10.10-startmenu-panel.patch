@@ -81,14 +81,19 @@ user and common Start Menu shortcuts and filters them as the user types.
 +    HANDLE find;
 +
 +    if (depth > 8) return;
-+    if (FAILED(StringCchPrintfW(pattern, ARRAY_SIZE(pattern), L"%s\\*", folder))) return;
++    if (lstrlenW(folder) + 3 >= ARRAY_SIZE(pattern)) return;
+    lstrcpyW(pattern, folder);
+    lstrcatW(pattern, L"\\*");
 +    find = FindFirstFileW(pattern, &data);
 +    if (find == INVALID_HANDLE_VALUE) return;
 +
 +    do
 +    {
 +        if (!lstrcmpW(data.cFileName, L".") || !lstrcmpW(data.cFileName, L"..")) continue;
-+        if (FAILED(StringCchPrintfW(path, ARRAY_SIZE(path), L"%s\\%s", folder, data.cFileName))) continue;
++        if (lstrlenW(folder) + lstrlenW(data.cFileName) + 2 >= ARRAY_SIZE(path)) continue;
+        lstrcpyW(path, folder);
+        lstrcatW(path, L"\\");
+        lstrcatW(path, data.cFileName);
 +        if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 +            scan_start_panel_folder(path, depth + 1);
 +        else
@@ -259,8 +264,7 @@ user and common Start Menu shortcuts and filters them as the user types.
 +        L"WineStartPanel", L"Start", WS_POPUP|WS_BORDER|WS_CLIPCHILDREN,
 +        x, y, width, height, owner, NULL, GetModuleHandleW(NULL), NULL);
 +    if (!start_panel_window) return;
-+    GetWindowRect(start_panel_window, &rect);
-+    ShowWindow(start_panel_window, SW_SHOWNORMAL);
+++    ShowWindow(start_panel_window, SW_SHOWNORMAL);
 +    SetForegroundWindow(start_panel_window);
 +    SetFocus(start_panel_search);
 +}
