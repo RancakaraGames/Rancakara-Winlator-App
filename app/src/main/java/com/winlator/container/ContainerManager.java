@@ -180,7 +180,6 @@ public class ContainerManager {
         else {
             for (Container container : containers) {
                 File desktopDir = new File(container.getUserDir(), "Desktop");
-                ensureChromeShortcut(desktopDir);
                 File[] files = desktopDir.listFiles();
                 if (files != null) {
                     for (File file : files) {
@@ -198,14 +197,6 @@ public class ContainerManager {
             return value;
         });
         return shortcuts;
-    }
-
-    private void ensureChromeShortcut(File desktopDir) {
-        File shortcutFile = new File(desktopDir, "Chrome.desktop");
-        if (shortcutFile.isFile()) return;
-        desktopDir.mkdirs();
-        String content = "[Desktop Entry]\nName=Chrome\nExec=wine explorer /desktop=nogui,1280x720 C:\\windows\\winhandler.exe\nType=Application\n\n[Extra Data]\nnativeProgram=1\n";
-        FileUtils.writeString(shortcutFile, content);
     }
 
     public ArrayList<FileInfo> loadFiles(Container container, FileInfo parent) {
