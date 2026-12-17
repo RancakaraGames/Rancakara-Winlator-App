@@ -59,6 +59,14 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("already appears to be applied", result.stderr)
 
+    def test_search_field_handles_escape_down_and_enter(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("start_panel_search_wndproc", patch)
+        self.assertIn("GWLP_WNDPROC", patch)
+        self.assertIn("wparam == VK_ESCAPE", patch)
+        self.assertIn("wparam == VK_DOWN", patch)
+        self.assertIn("wparam == VK_RETURN", patch)
+
     def test_keeps_shortcut_display_name_without_trailing_dot(self):
         patch = self.patch.read_text(encoding="utf-8").replace(
             "+static void helper(void) { }",
