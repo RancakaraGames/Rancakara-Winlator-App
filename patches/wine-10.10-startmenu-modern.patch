@@ -180,7 +180,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
  
              destroy_menus();
  
-@@ -459,6 +465,7 @@
+@@ -460,4 +551,5 @@
      if (!root_menu.menuhandle)
      {
          return;
