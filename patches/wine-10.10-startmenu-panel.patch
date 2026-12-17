@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,329 @@
+@@ -446,1 +446,357 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -21,6 +21,7 @@ through it while retaining the original menu implementation as fallback code.
 +static struct start_panel_entry *start_panel_entries;
 +static HWND start_panel_window, start_panel_search, start_panel_list;
 +static HBRUSH start_panel_brush;
++static WNDPROC start_panel_search_original_proc;
 +
 +#define START_PANEL_SEARCH 1001
 +#define START_PANEL_LIST 1002
@@ -140,6 +141,31 @@ through it while retaining the original menu implementation as fallback code.
 +    DestroyWindow(start_panel_window);
 +}
 +
++static LRESULT CALLBACK start_panel_search_wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
++{
++    if (msg == WM_KEYDOWN)
++    {
++        if (wparam == VK_ESCAPE)
++        {
++            if (start_panel_window) DestroyWindow(start_panel_window);
++            return 0;
++        }
++        if (wparam == VK_DOWN)
++        {
++            if (SendMessageW(start_panel_list, LB_GETCOUNT, 0, 0) > 0)
++                SendMessageW(start_panel_list, LB_SETCURSEL, 0, 0);
++            SetFocus(start_panel_list);
++            return 0;
++        }
++        if (wparam == VK_RETURN)
++        {
++            launch_start_panel_selection();
++            return 0;
++        }
++    }
++    return CallWindowProcW(start_panel_search_original_proc, hwnd, msg, wparam, lparam);
++}
++
 +static LRESULT CALLBACK start_panel_wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 +{
 +    switch (msg)
@@ -151,6 +177,8 @@ through it while retaining the original menu implementation as fallback code.
 +        start_panel_search = CreateWindowExW(0, L"EDIT", L"",
 +                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL,
 +                        164, 14, 390, 30, hwnd, (HMENU)START_PANEL_SEARCH, NULL, NULL);
++        start_panel_search_original_proc = (WNDPROC)SetWindowLongPtrW(
++            start_panel_search, GWLP_WNDPROC, (LONG_PTR)start_panel_search_wndproc);
 +        start_panel_list = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", NULL,
 +                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_VSCROLL|LBS_NOTIFY|LBS_WANTKEYBOARDINPUT|LBS_NOINTEGRALHEIGHT|LBS_HASSTRINGS|LBS_OWNERDRAWFIXED,
 +                        164, 54, 390, 520, hwnd, (HMENU)START_PANEL_LIST, NULL, NULL);
@@ -303,6 +331,7 @@ through it while retaining the original menu implementation as fallback code.
 +        if (start_panel_brush) DeleteObject(start_panel_brush);
 +        start_panel_brush = NULL;
 +        start_panel_search = start_panel_list = start_panel_window = NULL;
++        start_panel_search_original_proc = NULL;
 +        return 0;
 +    }
 +    return DefWindowProcW(hwnd, msg, wparam, lparam);
@@ -340,7 +369,7 @@ through it while retaining the original menu implementation as fallback code.
 +    SetFocus(start_panel_search);
 +}
 +void do_startmenu(HWND hwnd)
-@@ -447,1 +706,3 @@
+@@ -447,1 +734,3 @@
  {
 +    show_start_panel(hwnd);
 +    return;
