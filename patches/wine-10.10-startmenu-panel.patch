@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,2 @@
+@@ -446,1 +446,313 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
