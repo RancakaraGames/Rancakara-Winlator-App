@@ -214,7 +214,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
      mii.dwTypeData = label;
      mii.wID = MENU_ID_RUN;
      InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
-@@ -501,14 +610,17 @@
+@@ -501,14 +610,18 @@
      InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
  
      LoadStringW(NULL, IDS_EXIT_LABEL, label, ARRAY_SIZE(label));
