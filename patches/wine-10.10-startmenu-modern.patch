@@ -1,6 +1,8 @@
 From: Rancakara Games
 Subject: [PATCH] explorer: modernize Wine Start menu drawing
 
+Patch hunk counts are maintained to match the exact unified-diff body.
+
 Use the existing shell folder enumeration and shortcut execution path,
 while drawing the Start menu with a dark, flat visual style.
 
