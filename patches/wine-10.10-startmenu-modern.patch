@@ -191,7 +191,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 +    menu_background = CreateSolidBrush( RGB( 31, 38, 52 ) );
 +    mi.hbrBack = menu_background;
      SetMenuInfo(root_menu.menuhandle, &mi);
-@@ -487,4 +585,18 @@ void do_startmenu(HWND hwnd)
+@@ -489,4 +587,18 @@ void do_startmenu(HWND hwnd)
      if (SUCCEEDED(SHGetSpecialFolderLocation(NULL, CSIDL_CONTROLS, &pidl)))
          add_shell_item(&root_menu, pidl);
  
