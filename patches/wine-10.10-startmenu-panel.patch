@@ -6,9 +6,87 @@ user and common Start Menu shortcuts and filters them as the user types.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,260 @@
+@@ -446,80 +446,259 @@
 -void do_startmenu(HWND hwnd)
-{
+-{
+-    LPITEMIDLIST pidl;
+-    MENUINFO mi;
+-    MENUITEMINFOW mii;
+-    RECT rc={0,0,0,0};
+-    TPMPARAMS tpm;
+-    WCHAR label[64];
+-
+-    destroy_menus();
+-
+-    TRACE( "creating start menu\n" );
+-
+-    root_menu.menuhandle = public_startmenu.menuhandle = user_startmenu.menuhandle = CreatePopupMenu();
+-    if (!root_menu.menuhandle)
+-    {
+-        return;
+-    }
+-
+-    user_startmenu.parent = public_startmenu.parent = &root_menu;
+-    user_startmenu.base = &public_startmenu;
+-    user_startmenu.menu_filled = public_startmenu.menu_filled = FALSE;
+-
+-    if (!user_startmenu.pidl)
+-        SHGetSpecialFolderLocation(NULL, CSIDL_STARTMENU, &user_startmenu.pidl);
+-
+-    if (!user_startmenu.folder)
+-        pidl_to_shellfolder(user_startmenu.pidl, NULL, &user_startmenu.folder);
+-
+-    if (!public_startmenu.pidl)
+-        SHGetSpecialFolderLocation(NULL, CSIDL_COMMON_STARTMENU, &public_startmenu.pidl);
+-
+-    if (!public_startmenu.folder)
+-        pidl_to_shellfolder(public_startmenu.pidl, NULL, &public_startmenu.folder);
+-
+-    if ((user_startmenu.folder && !shell_folder_is_empty(user_startmenu.folder)) ||
+-        (public_startmenu.folder && !shell_folder_is_empty(public_startmenu.folder)))
+-    {
+-        fill_menu(&user_startmenu);
+-
+-        AppendMenuW(root_menu.menuhandle, MF_SEPARATOR, 0, NULL);
+-    }
+-
+-    if (SUCCEEDED(SHGetSpecialFolderLocation(NULL, CSIDL_CONTROLS, &pidl)))
+-        add_shell_item(&root_menu, pidl);
+-
+-    LoadStringW(NULL, IDS_RUN, label, ARRAY_SIZE(label));
+-    mii.cbSize = sizeof(mii);
+-    mii.fMask = MIIM_STRING|MIIM_ID;
+-    mii.dwTypeData = label;
+-    mii.wID = MENU_ID_RUN;
+-    InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
+-
+-    mii.fMask = MIIM_FTYPE;
+-    mii.fType = MFT_SEPARATOR;
+-    InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
+-
+-    LoadStringW(NULL, IDS_EXIT_LABEL, label, ARRAY_SIZE(label));
+-    mii.fMask = MIIM_STRING|MIIM_ID;
+-    mii.dwTypeData = label;
+-    mii.wID = MENU_ID_EXIT;
+-    InsertMenuItemW(root_menu.menuhandle, -1, TRUE, &mii);
+-
+-    mi.cbSize = sizeof(mi);
+-    mi.fMask = MIM_STYLE;
+-    mi.dwStyle = MNS_NOTIFYBYPOS;
+-    SetMenuInfo(root_menu.menuhandle, &mi);
+-
+-    GetWindowRect(hwnd, &rc);
+-
+-    tpm.cbSize = sizeof(tpm);
+-    tpm.rcExclude = rc;
+-
+-    if (!TrackPopupMenuEx(root_menu.menuhandle,
+-        TPM_LEFTALIGN|TPM_BOTTOMALIGN|TPM_VERTICAL,
+-        rc.left, rc.top, hwnd, &tpm))
+-    {
+-        ERR( "couldn't display menu\n" );
+-    }
+-}
 +struct start_panel_entry
 +{
 +    struct start_panel_entry *next;
@@ -82,8 +160,6 @@ user and common Start Menu shortcuts and filters them as the user types.
 +
 +    if (depth > 8) return;
 +    if (lstrlenW(folder) + 3 >= ARRAY_SIZE(pattern)) return;
-    lstrcpyW(pattern, folder);
-    lstrcatW(pattern, L"\\*");
 +    find = FindFirstFileW(pattern, &data);
 +    if (find == INVALID_HANDLE_VALUE) return;
 +
@@ -91,9 +167,6 @@ user and common Start Menu shortcuts and filters them as the user types.
 +    {
 +        if (!lstrcmpW(data.cFileName, L".") || !lstrcmpW(data.cFileName, L"..")) continue;
 +        if (lstrlenW(folder) + lstrlenW(data.cFileName) + 2 >= ARRAY_SIZE(path)) continue;
-        lstrcpyW(path, folder);
-        lstrcatW(path, L"\\");
-        lstrcatW(path, data.cFileName);
 +        if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 +            scan_start_panel_folder(path, depth + 1);
 +        else
@@ -272,4 +345,4 @@ user and common Start Menu shortcuts and filters them as the user types.
 +void do_startmenu(HWND hwnd)
 +{
 +    show_start_panel(hwnd);
-+    return;
++}
