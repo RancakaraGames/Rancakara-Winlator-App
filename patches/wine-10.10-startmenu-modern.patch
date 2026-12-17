@@ -32,7 +32,8 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
  
  static struct menu_item root_menu;
  static struct menu_item public_startmenu;
-@@ -51,6 +51,8 @@ static struct menu_item root_menu;
+@@ -51,7 +51,9 @@ static struct menu_item root_menu;
+ static struct menu_item root_menu;
  static struct menu_item public_startmenu;
  static struct menu_item user_startmenu;
  
