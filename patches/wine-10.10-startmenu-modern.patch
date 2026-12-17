@@ -7,7 +7,7 @@ while drawing the Start menu with a dark, flat visual style.
 diff --git a/programs/explorer/systray.c b/programs/explorer/systray.c
 --- a/programs/explorer/systray.c
 +++ b/programs/explorer/systray.c
-@@ -1171,5 +1171,9 @@ static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
+@@ -1171,4 +1171,10 @@ static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
 +    case WM_MEASUREITEM:
 +        if (((MEASUREITEMSTRUCT *)lparam)->CtlType == ODT_MENU)
 +            return menu_wndproc( hwnd, msg, wparam, lparam );
