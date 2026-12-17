@@ -39,6 +39,11 @@ jobs:
           grep -n "draw_startmenu_item" /tmp/wine/programs/explorer/startmenu.c
           grep -n "show_start_panel" /tmp/wine/programs/explorer/startmenu.c
           grep -n "refresh_start_panel_list" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "LBS_WANTKEYBOARDINPUT" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "case WM_VKEYTOITEM" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "launch_start_panel_selection();" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "LOWORD(wparam) == VK_RETURN" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "LOWORD(wparam) == VK_ESCAPE" /tmp/wine/programs/explorer/startmenu.c
           grep -n "SHGetFileInfoW( (LPCWSTR)pidl" /tmp/wine/programs/explorer/startmenu.c
           grep -n "GetSystemMetrics( SM_CXSCREEN ) - 40" /tmp/wine/programs/explorer/startmenu.c
           grep -n "MENU_ID_EXPLORER" /tmp/wine/programs/explorer/startmenu.c
