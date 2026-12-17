@@ -65,6 +65,8 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("GWLP_WNDPROC", patch)
         self.assertIn("wparam == VK_ESCAPE", patch)
         self.assertIn("wparam == VK_DOWN", patch)
+        self.assertIn("wparam == VK_UP", patch)
+        self.assertIn("count - 1", patch)
         self.assertIn("wparam == VK_RETURN", patch)
         self.assertIn("LB_GETCURSEL, 0, 0) == LB_ERR", patch)
         self.assertIn("LB_SETCURSEL, 0, 0", patch)
