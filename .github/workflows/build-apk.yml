@@ -107,18 +107,6 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;24.0.8215888" "cmake;3.22.1"
 
-      - name: Bundle offline Chrome ARM64 runtime
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p app/src/main/assets
-          curl --fail --location --retry 3 --retry-delay 2 \
-            "https://github.com/RancakaraGames/Rancakara-Winlator-App/releases/download/chrome-runtime-arm64/chrome-runtime-arm64.tar.zst" \
-            --output app/src/main/assets/chrome-runtime-arm64.tar.zst
-          echo "189059fa75d8beed536d49d43575c70aa206b52900bdb896473e96b90600b115  app/src/main/assets/chrome-runtime-arm64.tar.zst" | sha256sum --check
-          split -b 8m -d -a 3 app/src/main/assets/chrome-runtime-arm64.tar.zst app/src/main/assets/chrome-runtime.part.
-          rm app/src/main/assets/chrome-runtime-arm64.tar.zst
-
       - name: Run desktop launch-mode unit tests
         run: |
           chmod +x ./gradlew
