@@ -24,6 +24,8 @@ class StartPanelInjectorTest(unittest.TestCase):
             "-void do_startmenu(HWND hwnd)\n"
             "+static void helper(void) { }\n"
             "+static void launch(void) { }\n"
+            "+/* refresh_start_panel_list scan_start_panel_folder START_PANEL_SEARCH */\n"
+            "+/* ShellExecuteW(hwnd, L\\"open\\", L\\"explorer.exe\\", NULL, NULL, SW_SHOWNORMAL) */\n"
             "+void do_startmenu(HWND hwnd)\n"
             "@@ -11,1 +15,3 @@\n"
             " {\n"
