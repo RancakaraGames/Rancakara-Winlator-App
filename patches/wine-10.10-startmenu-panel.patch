@@ -6,7 +6,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,255 @@
+@@ -446,1 +446,259 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -268,7 +268,7 @@ through it while retaining the original menu implementation as fallback code.
 +    SetFocus(start_panel_search);
 +}
 +void do_startmenu(HWND hwnd)
-@@ -447,1 +702,3 @@
+@@ -447,1 +706,3 @@
  {
 +    show_start_panel(hwnd);
 +    return;
