@@ -25,7 +25,6 @@ if not added or added[-1].strip() != "void do_startmenu(HWND hwnd)":
     raise SystemExit("Start panel helper block does not end at do_startmenu()")
 added.pop()
 helper = "\n".join(added).rstrip() + "\n\n"
-helper = helper.replace("min(length - 3, MAX_PATH)", "min(length - 2, MAX_PATH)")
 
 source = source_path.read_text(encoding="utf-8")
 anchor = "void do_startmenu(HWND hwnd)\n{"
