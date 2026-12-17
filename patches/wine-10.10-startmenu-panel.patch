@@ -1,0 +1,271 @@
+From: Rancakara Games
+Subject: [PATCH] explorer: add searchable desktop Start panel
+
+Replace the legacy popup entry point with an in-desktop panel that scans
+user and common Start Menu shortcuts and filters them as the user types.
+
+--- a/programs/explorer/startmenu.c
++++ b/programs/explorer/startmenu.c
+@@ -446,1 +446,260 @@
+-void do_startmenu(HWND hwnd)
+{
++struct start_panel_entry
++{
++    struct start_panel_entry *next;
++    WCHAR *name;
++    WCHAR *path;
++};
++
++static struct start_panel_entry *start_panel_entries;
++static HWND start_panel_window, start_panel_search, start_panel_list;
++static HBRUSH start_panel_brush;
++
++#define START_PANEL_SEARCH 1001
++#define START_PANEL_LIST 1002
++#define START_PANEL_EXPLORER 1003
++#define START_PANEL_SETTINGS 1004
++#define START_PANEL_RUN 1005
++#define START_PANEL_POWER 1006
++
++static WCHAR *duplicate_wstr(const WCHAR *value)
++{
++    WCHAR *copy = malloc((lstrlenW(value) + 1) * sizeof(WCHAR));
++    if (copy) lstrcpyW(copy, value);
++    return copy;
++}
++
++static void clear_start_panel_entries(void)
++{
++    struct start_panel_entry *entry = start_panel_entries;
++    while (entry)
++    {
++        struct start_panel_entry *next = entry->next;
++        free(entry->name);
++        free(entry->path);
++        free(entry);
++        entry = next;
++    }
++    start_panel_entries = NULL;
++}
++
++static void add_start_panel_entry(const WCHAR *path, const WCHAR *filename)
++{
++    struct start_panel_entry *entry;
++    WCHAR name[MAX_PATH];
++    int length = lstrlenW(filename);
++
++    if (length < 5 || CompareStringW(LOCALE_USER_DEFAULT, NORM_IGNORECASE,
++                                      filename + length - 4, 4, L".lnk", 4) != CSTR_EQUAL)
++        return;
++
++    lstrcpynW(name, filename, min(length - 3, MAX_PATH));
++    entry = calloc(1, sizeof(*entry));
++    if (!entry) return;
++    entry->name = duplicate_wstr(name);
++    entry->path = duplicate_wstr(path);
++    if (!entry->name || !entry->path)
++    {
++        free(entry->name);
++        free(entry->path);
++        free(entry);
++        return;
++    }
++    entry->next = start_panel_entries;
++    start_panel_entries = entry;
++}
++
++static void scan_start_panel_folder(const WCHAR *folder, unsigned int depth)
++{
++    WIN32_FIND_DATAW data;
++    WCHAR pattern[MAX_PATH], path[MAX_PATH];
++    HANDLE find;
++
++    if (depth > 8) return;
++    if (FAILED(StringCchPrintfW(pattern, ARRAY_SIZE(pattern), L"%s\\*", folder))) return;
++    find = FindFirstFileW(pattern, &data);
++    if (find == INVALID_HANDLE_VALUE) return;
++
++    do
++    {
++        if (!lstrcmpW(data.cFileName, L".") || !lstrcmpW(data.cFileName, L"..")) continue;
++        if (FAILED(StringCchPrintfW(path, ARRAY_SIZE(path), L"%s\\%s", folder, data.cFileName))) continue;
++        if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
++            scan_start_panel_folder(path, depth + 1);
++        else
++            add_start_panel_entry(path, data.cFileName);
++    } while (FindNextFileW(find, &data));
++    FindClose(find);
++}
++
++static void refresh_start_panel_list(void)
++{
++    struct start_panel_entry *entry;
++    WCHAR query[MAX_PATH] = {0};
++    int index;
++
++    if (!start_panel_list) return;
++    GetWindowTextW(start_panel_search, query, ARRAY_SIZE(query));
++    SendMessageW(start_panel_list, LB_RESETCONTENT, 0, 0);
++
++    for (entry = start_panel_entries; entry; entry = entry->next)
++    {
++        if (query[0] && !StrStrIW(entry->name, query)) continue;
++        index = SendMessageW(start_panel_list, LB_ADDSTRING, 0, (LPARAM)entry->name);
++        if (index != LB_ERR && index != LB_ERRSPACE)
++            SendMessageW(start_panel_list, LB_SETITEMDATA, index, (LPARAM)entry);
++    }
++
++    if (!SendMessageW(start_panel_list, LB_GETCOUNT, 0, 0))
++    {
++        index = SendMessageW(start_panel_list, LB_ADDSTRING, 0, (LPARAM)L"No apps found");
++        if (index != LB_ERR) SendMessageW(start_panel_list, LB_SETITEMDATA, index, 0);
++    }
++}
++
++static void launch_start_panel_selection(void)
++{
++    LRESULT index = SendMessageW(start_panel_list, LB_GETCURSEL, 0, 0);
++    struct start_panel_entry *entry;
++    if (index == LB_ERR) return;
++    entry = (struct start_panel_entry *)SendMessageW(start_panel_list, LB_GETITEMDATA, index, 0);
++    if (!entry) return;
++    ShellExecuteW(start_panel_window, L"open", entry->path, NULL, NULL, SW_SHOWNORMAL);
++    DestroyWindow(start_panel_window);
++}
++
++static LRESULT CALLBACK start_panel_wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
++{
++    switch (msg)
++    {
++    case WM_CREATE:
++        start_panel_brush = CreateSolidBrush(RGB(28, 34, 47));
++        CreateWindowExW(0, L"STATIC", L"Start", WS_CHILD|WS_VISIBLE,
++                        18, 14, 130, 30, hwnd, NULL, NULL, NULL);
++        start_panel_search = CreateWindowExW(0, L"EDIT", L"",
++                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL,
++                        164, 14, 390, 30, hwnd, (HMENU)START_PANEL_SEARCH, NULL, NULL);
++        start_panel_list = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", NULL,
++                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_VSCROLL|LBS_NOTIFY|LBS_NOINTEGRALHEIGHT,
++                        164, 54, 390, 520, hwnd, (HMENU)START_PANEL_LIST, NULL, NULL);
++        CreateWindowExW(0, L"BUTTON", L"File Explorer", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
++                        18, 64, 130, 34, hwnd, (HMENU)START_PANEL_EXPLORER, NULL, NULL);
++        CreateWindowExW(0, L"BUTTON", L"Settings", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
++                        18, 106, 130, 34, hwnd, (HMENU)START_PANEL_SETTINGS, NULL, NULL);
++        CreateWindowExW(0, L"BUTTON", L"Run", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
++                        18, 148, 130, 34, hwnd, (HMENU)START_PANEL_RUN, NULL, NULL);
++        CreateWindowExW(0, L"BUTTON", L"Power", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
++                        18, 190, 130, 34, hwnd, (HMENU)START_PANEL_POWER, NULL, NULL);
++        {
++            WCHAR folder[MAX_PATH];
++            clear_start_panel_entries();
++            if (SHGetSpecialFolderPathW(NULL, folder, CSIDL_STARTMENU, FALSE))
++                scan_start_panel_folder(folder, 0);
++            if (SHGetSpecialFolderPathW(NULL, folder, CSIDL_COMMON_STARTMENU, FALSE))
++                scan_start_panel_folder(folder, 0);
++        }
++        refresh_start_panel_list();
++        return 0;
++
++    case WM_SIZE:
++        MoveWindow(start_panel_search, 164, 14, max(180, LOWORD(lparam) - 184), 32, TRUE);
++        MoveWindow(start_panel_list, 164, 54, max(180, LOWORD(lparam) - 184),
++                   max(160, HIWORD(lparam) - 70), TRUE);
++        return 0;
++
++    case WM_COMMAND:
++        switch (LOWORD(wparam))
++        {
++        case START_PANEL_SEARCH:
++            if (HIWORD(wparam) == EN_CHANGE) refresh_start_panel_list();
++            return 0;
++        case START_PANEL_LIST:
++            if (HIWORD(wparam) == LBN_DBLCLK) launch_start_panel_selection();
++            return 0;
++        case START_PANEL_EXPLORER:
++            ShellExecuteW(hwnd, L"open", L"explorer.exe", NULL, NULL, SW_SHOWNORMAL);
++            DestroyWindow(hwnd);
++            return 0;
++        case START_PANEL_SETTINGS:
++            ShellExecuteW(hwnd, L"open", L"control.exe", NULL, NULL, SW_SHOWNORMAL);
++            DestroyWindow(hwnd);
++            return 0;
++        case START_PANEL_RUN:
++            run_dialog();
++            DestroyWindow(hwnd);
++            return 0;
++        case START_PANEL_POWER:
++            shut_down(hwnd);
++            return 0;
++        }
++        break;
++
++    case WM_CTLCOLORSTATIC:
++    case WM_CTLCOLOREDIT:
++    case WM_CTLCOLORLISTBOX:
++        SetTextColor((HDC)wparam, RGB(242, 245, 250));
++        SetBkColor((HDC)wparam, RGB(38, 46, 61));
++        return (LRESULT)start_panel_brush;
++
++    case WM_ERASEBKGND:
++        {
++            RECT rect;
++            GetClientRect(hwnd, &rect);
++            FillRect((HDC)wparam, &rect, start_panel_brush);
++            return 1;
++        }
++
++    case WM_ACTIVATE:
++        if (LOWORD(wparam) == WA_INACTIVE) PostMessageW(hwnd, WM_CLOSE, 0, 0);
++        return 0;
++
++    case WM_CLOSE:
++        DestroyWindow(hwnd);
++        return 0;
++
++    case WM_DESTROY:
++        clear_start_panel_entries();
++        if (start_panel_brush) DeleteObject(start_panel_brush);
++        start_panel_brush = NULL;
++        start_panel_search = start_panel_list = start_panel_window = NULL;
++        return 0;
++    }
++    return DefWindowProcW(hwnd, msg, wparam, lparam);
++}
++
++static void show_start_panel(HWND owner)
++{
++    WNDCLASSW wc = {0};
++    RECT rect;
++    int width, height, x, y;
++
++    if (start_panel_window)
++    {
++        DestroyWindow(start_panel_window);
++        return;
++    }
++
++    wc.lpfnWndProc = start_panel_wndproc;
++    wc.hInstance = GetModuleHandleW(NULL);
++    wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
++    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
++    wc.lpszClassName = L"WineStartPanel";
++    RegisterClassW(&wc);
++
++    width = min(680, GetSystemMetrics(SM_CXSCREEN) - 24);
++    height = min(620, GetSystemMetrics(SM_CYSCREEN) - 48);
++    x = (GetSystemMetrics(SM_CXSCREEN) - width) / 2;
++    y = GetSystemMetrics(SM_CYSCREEN) - height - 42;
++    start_panel_window = CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_TOPMOST,
++        L"WineStartPanel", L"Start", WS_POPUP|WS_BORDER|WS_CLIPCHILDREN,
++        x, y, width, height, owner, NULL, GetModuleHandleW(NULL), NULL);
++    if (!start_panel_window) return;
++    GetWindowRect(start_panel_window, &rect);
++    ShowWindow(start_panel_window, SW_SHOWNORMAL);
++    SetForegroundWindow(start_panel_window);
++    SetFocus(start_panel_search);
++}
++
++void do_startmenu(HWND hwnd)
++{
++    show_start_panel(hwnd);
++    return;
