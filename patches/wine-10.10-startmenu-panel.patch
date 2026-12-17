@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,358 @@
+@@ -446,1 +446,361 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -159,6 +159,9 @@ through it while retaining the original menu implementation as fallback code.
 +        }
 +        if (wparam == VK_RETURN)
 +        {
++            if (SendMessageW(start_panel_list, LB_GETCURSEL, 0, 0) == LB_ERR &&
++                SendMessageW(start_panel_list, LB_GETCOUNT, 0, 0) > 0)
++                SendMessageW(start_panel_list, LB_SETCURSEL, 0, 0);
 +            launch_start_panel_selection();
 +            return 0;
 +        }
