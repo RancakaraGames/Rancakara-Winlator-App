@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,313 @@
+@@ -446,1 +446,329 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -152,7 +152,7 @@ through it while retaining the original menu implementation as fallback code.
 +                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_AUTOHSCROLL,
 +                        164, 14, 390, 30, hwnd, (HMENU)START_PANEL_SEARCH, NULL, NULL);
 +        start_panel_list = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", NULL,
-+                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_VSCROLL|LBS_NOTIFY|LBS_NOINTEGRALHEIGHT|LBS_HASSTRINGS|LBS_OWNERDRAWFIXED,
++                        WS_CHILD|WS_VISIBLE|WS_TABSTOP|WS_VSCROLL|LBS_NOTIFY|LBS_WANTKEYBOARDINPUT|LBS_NOINTEGRALHEIGHT|LBS_HASSTRINGS|LBS_OWNERDRAWFIXED,
 +                        164, 54, 390, 520, hwnd, (HMENU)START_PANEL_LIST, NULL, NULL);
 +        CreateWindowExW(0, L"BUTTON", L"File Explorer", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
 +                        18, 64, 130, 34, hwnd, (HMENU)START_PANEL_EXPLORER, NULL, NULL);
@@ -228,6 +228,22 @@ through it while retaining the original menu implementation as fallback code.
 +                              DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 +                }
 +                return TRUE;
++            }
++        }
++        break;
++
++    case WM_VKEYTOITEM:
++        if ((HWND)lparam == start_panel_list)
++        {
++            if (LOWORD(wparam) == VK_RETURN)
++            {
++                launch_start_panel_selection();
++                return -2;
++            }
++            if (LOWORD(wparam) == VK_ESCAPE)
++            {
++                DestroyWindow(hwnd);
++                return -2;
 +            }
 +        }
 +        break;
