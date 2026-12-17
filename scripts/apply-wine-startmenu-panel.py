@@ -16,7 +16,7 @@ for line in patch_lines[hunks[0] + 1:hunks[1]]:
         continue
     if line.startswith("+"):
         added.append(line[1:])
-    elif line.startswith("\\"):
+    elif line.startswith("-") or line.startswith("\\"):
         continue
     else:
         raise SystemExit("Unexpected context in Start panel source block: " + line)
