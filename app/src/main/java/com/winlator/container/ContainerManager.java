@@ -180,6 +180,8 @@ public class ContainerManager {
         else {
             for (Container container : containers) {
                 File desktopDir = new File(container.getUserDir(), "Desktop");
+                // Remove the legacy generated Chrome entry from existing containers.
+                new File(desktopDir, "Chrome.desktop").delete();
                 File[] files = desktopDir.listFiles();
                 if (files != null) {
                     for (File file : files) {
