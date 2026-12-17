@@ -59,7 +59,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 +            mi.hbrBack = menu_background;
               SetMenuInfo(item->menuhandle, &mi);
 
-@@ -298,4 +302,5 @@
+@@ -298,5 +302,6 @@
          mi.cbSize = sizeof(mi);
 -        mi.fMask = MIM_MENUDATA;
 +        mi.fMask = MIM_MENUDATA|MIM_BACKGROUND;
