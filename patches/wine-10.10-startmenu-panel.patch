@@ -201,6 +201,7 @@ through it while retaining the original menu implementation as fallback code.
 +                                                RGB(53, 76, 108) : RGB(38, 46, 61));
 +                FillRect(draw->hDC, &rect, brush);
 +                DeleteObject(brush);
++                SetBkMode(draw->hDC, TRANSPARENT);
 +
 +                if (entry)
 +                {
@@ -226,7 +227,6 @@ through it while retaining the original menu implementation as fallback code.
 +                    DrawTextW(draw->hDC, L"No apps found", -1, &rect,
 +                              DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 +                }
-+                SetBkMode(draw->hDC, TRANSPARENT);
 +                return TRUE;
 +            }
 +        }
