@@ -66,6 +66,8 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("wparam == VK_ESCAPE", patch)
         self.assertIn("wparam == VK_DOWN", patch)
         self.assertIn("wparam == VK_RETURN", patch)
+        self.assertIn("LB_GETCURSEL, 0, 0) == LB_ERR", patch)
+        self.assertIn("LB_SETCURSEL, 0, 0", patch)
 
     def test_keeps_shortcut_display_name_without_trailing_dot(self):
         patch = self.patch.read_text(encoding="utf-8").replace(
