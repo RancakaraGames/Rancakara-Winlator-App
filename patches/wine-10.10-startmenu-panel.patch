@@ -258,7 +258,7 @@ through it while retaining the original menu implementation as fallback code.
 +        L"WineStartPanel", L"Start", WS_POPUP|WS_BORDER|WS_CLIPCHILDREN,
 +        x, y, width, height, owner, NULL, GetModuleHandleW(NULL), NULL);
 +    if (!start_panel_window) return;
-++    ShowWindow(start_panel_window, SW_SHOWNORMAL);
++    ShowWindow(start_panel_window, SW_SHOWNORMAL);
 +    SetForegroundWindow(start_panel_window);
 +    SetFocus(start_panel_search);
 +}
