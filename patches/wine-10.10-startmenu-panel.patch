@@ -1,6 +1,9 @@
 From: Rancakara Games
 Subject: [PATCH] explorer: add searchable desktop Start panel
 
+# This source block is applied by scripts/apply-wine-startmenu-panel.py after
+# wine-10.10-startmenu-modern.patch; do not feed this file to git apply.
+
 Add a searchable in-desktop Start panel and route the existing Start command
 through it while retaining the original menu implementation as fallback code.
 
