@@ -51,7 +51,7 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
  
      while (!list_empty(&items))
      {
-@@ -383,10 +387,66 @@ static void shut_down(HWND hwnd)
+@@ -383,10 +387,88 @@ static void shut_down(HWND hwnd)
          ExitWindows(0, 0);
  }
  
@@ -71,14 +71,36 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 +        LoadStringW(NULL, IDS_EXIT_LABEL, label, ARRAY_SIZE(label));
 +
 +    background = (dis->itemState & ODS_SELECTED) ?
-+                 RGB( 53, 63, 82 ) : RGB( 31, 38, 52 );
++                 RGB( 39, 67, 101 ) : RGB( 31, 38, 52 );
 +    brush = CreateSolidBrush( background );
 +    FillRect( dis->hDC, &rect, brush );
 +    DeleteObject( brush );
 +
-+    InflateRect( &rect, -14, 0 );
++    if (item)
++    {
++        SHFILEINFOW file_info;
++        LPITEMIDLIST pidl = build_pidl( item );
++
++        if (pidl)
++        {
++            if (SHGetFileInfoW( (LPCWSTR)pidl, 0, &file_info, sizeof(file_info),
++                                SHGFI_PIDL | SHGFI_ICON | SHGFI_SMALLICON ))
++            {
++                int icon_size = GetSystemMetrics( SM_CXSMICON );
++                DrawIconEx( dis->hDC, rect.left + 12,
++                            rect.top + (rect.bottom - rect.top - icon_size) / 2,
++                            file_info.hIcon, icon_size, icon_size, 0, NULL, DI_NORMAL );
++                DestroyIcon( file_info.hIcon );
++            }
++            CoTaskMemFree( pidl );
++        }
++    }
++
++    rect.left += 40;
++    rect.right -= 14;
 +    SetBkMode( dis->hDC, TRANSPARENT );
-+    SetTextColor( dis->hDC, RGB( 245, 247, 250 ) );
++    SetTextColor( dis->hDC, (dis->itemState & ODS_DISABLED) ?
++                  RGB( 132, 142, 156 ) : RGB( 245, 247, 250 ) );
 +    DrawTextW( dis->hDC, label, -1, &rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS );
 +
 +    if (item && item->folder)
@@ -97,8 +119,8 @@ diff --git a/programs/explorer/startmenu.c b/programs/explorer/startmenu.c
 +            MEASUREITEMSTRUCT *measure = (MEASUREITEMSTRUCT *)lparam;
 +            if (measure->CtlType == ODT_MENU)
 +            {
-+                measure->itemWidth = 240;
-+                measure->itemHeight = 36;
++                measure->itemWidth = min( 340, max( 260, GetSystemMetrics( SM_CXSCREEN ) - 40 ) );
++                measure->itemHeight = 42;
 +                return TRUE;
 +            }
 +        }
