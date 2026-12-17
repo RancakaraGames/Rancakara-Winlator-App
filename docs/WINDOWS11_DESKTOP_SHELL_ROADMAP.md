@@ -81,9 +81,9 @@ The current session starts Wine Explorer with `wine explorer /desktop=shell`. Th
 - The Wine Start menu now uses owner-drawn dark rows, a responsive width constrained to the available display, taller touch-friendly rows, application icons resolved from the existing shell PIDLs, a distinct selected state, and subdued disabled text. Its existing shell-folder enumeration and ShellExecute shortcut path remain intact. CI checks these integration points before cross-compiling Wine Explorer. The Start menu also exposes direct File Explorer and Control Panel/Settings launch entries through Wine ShellExecute, without bypassing the existing shell.
 
 ### Not yet implemented or verified
-- The Start menu is visually improved but is not yet a full Windows 11 panel: search, pinned/recommended sections, profile controls, and power/session controls still need a proper shell-window implementation.
+- The Start menu now opens a dedicated in-desktop Wine popup panel with live text filtering over user and common Start Menu `.lnk` shortcuts, touch-height owner-drawn rows, resolved shortcut icons, and File Explorer / Control Panel / Run / Power actions. The panel is not yet a complete Windows 11 Start experience: pinned/recommended sections, profile controls, richer search (including settings/files), and robust keyboard/accessibility behavior remain outstanding.
 - A redesigned File Explorer, desktop context menus/selection polish, Settings experience, notification center, and complete window-management polish remain outstanding.
-- Full device testing for touch, focus, stacking, resizing, memory use, and GPU load.
-- Final APK packaging and delivery as a completed Windows 11-inspired release.
+- Full device testing for touch, focus, stacking, resizing, memory use, and GPU load. CI success confirms compilation and unit tests, not runtime behavior on an Android device.
+- Final APK packaging and delivery as a completed Windows 11-inspired release. The latest successful APK is an engineering checkpoint, not the final release.
 
 Do not describe the current build as Windows 11-ready until the remaining shell components and Android device validation are complete.
