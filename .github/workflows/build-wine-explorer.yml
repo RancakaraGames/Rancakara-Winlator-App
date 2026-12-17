@@ -9,6 +9,7 @@ on:
       - patches/wine-10.10-startmenu-modern.patch
       - patches/wine-10.10-startmenu-panel.patch
       - scripts/apply-wine-startmenu-panel.py
+      - scripts/test_apply_wine_startmenu_panel.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +19,8 @@ jobs:
     timeout-minutes: 76
     steps:
       - uses: actions/checkout@v4
+      - name: Test Start panel source injector
+        run: python3 -m unittest scripts.test_apply_wine_startmenu_panel -v
       - name: Install Wine cross-build dependencies
         run: |
           sudo apt-get update
