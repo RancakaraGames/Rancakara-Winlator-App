@@ -33,8 +33,10 @@ class StartPanelInjectorTest(unittest.TestCase):
             "+    return;\n",
             encoding="utf-8",
         )
-        self.source.write_text("void do_startmenu(HWND hwnd)\n{\n    old_menu();\n}\n",
-                               encoding="utf-8")
+        self.source.write_text(
+            "void do_startmenu(HWND hwnd)\n{\n    old_menu();\n}\n",
+            encoding="utf-8",
+        )
 
     def run_injector(self):
         return subprocess.run(
@@ -47,6 +49,7 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         source = self.source.read_text(encoding="utf-8")
         self.assertIn("static void helper(void)", source)
+        self.assertIn("refresh_start_panel_list", source)
         self.assertIn("void do_startmenu(HWND hwnd)\n{\n    show_start_panel(hwnd);\n    return;", source)
         self.assertEqual(source.count("show_start_panel(hwnd);"), 1)
 
@@ -57,7 +60,6 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("already appears to be applied", result.stderr)
 
     def test_keeps_shortcut_display_name_without_trailing_dot(self):
-        # Windows .lnk filename length is four characters longer than its visible name.
         patch = self.patch.read_text(encoding="utf-8").replace(
             "+static void helper(void) { }",
             "+lstrcpynW(name, filename, min(length - 3, MAX_PATH));",
