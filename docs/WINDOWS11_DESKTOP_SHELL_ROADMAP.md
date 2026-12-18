@@ -24,6 +24,7 @@ The current session starts Wine Explorer with `wine explorer /desktop=shell`. Th
 - `XServerDisplayActivity` creates the XServer and registers a `WindowManager.OnWindowModificationListener`.
 - The listener already receives map, unmap, content, geometry, and z-order changes.
 - `WindowManager` maintains the X11 root window, child windows, focus, and stacking order.
+- `GLRenderer` registers as a `WindowManager.OnWindowModificationListener`: it rebuilds the render scene for map/unmap and z-order changes, updates geometry for move/resize, and requests redraws for content updates. New shell UI must reuse this listener/render path rather than add a parallel Android overlay or duplicate window renderer.
 - `DesktopHelper` sets XServer focus and forwards focus to WinHandler for application windows.
 - `WineThemeManager` writes Wine registry colors and a BMP wallpaper. It does not implement a modern Start menu, taskbar, Explorer, or window manager.
 - Wine's current Explorer desktop/taskbar is the existing shell. The vertical desktop icon patch is independent of a modern shell.
