@@ -88,6 +88,8 @@ through it while retaining the original menu implementation as fallback code.
 +            if ((struct start_panel_entry *)SendMessageW(start_panel_list, LB_GETITEMDATA, i, 0) == entry)
 +            {
 +                SendMessageW(start_panel_list, LB_SETCURSEL, i, 0);
++                SetWindowTextW(GetDlgItem(start_panel_window, START_PANEL_PIN),
++                               entry->pinned ? L"Unpin app" : L"Pin app");
 +                break;
 +            }
 +    }
