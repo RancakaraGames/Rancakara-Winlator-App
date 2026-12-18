@@ -25,6 +25,8 @@ import com.winlator.winhandler.WinHandler;
 import java.util.ArrayList;
 
 public class ActiveWindowsDialog extends ContentDialog {
+    private static final int SW_MINIMIZE = 6;
+    private static final int SW_MAXIMIZE = 3;
     private final XServerDisplayActivity activity;
     private final ArrayList<View> windowItems = new ArrayList<>();
     private final ArrayList<Window> windowEntries = new ArrayList<>();
@@ -76,6 +78,11 @@ public class ActiveWindowsDialog extends ContentDialog {
 
         ArrayList<Window> windows = collectActiveWindows();
         loadWindowViews(windows);
+        View windowActions = findViewById(R.id.LLWindowActions);
+        windowActions.setVisibility(windowItems.isEmpty() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.BTMinimizeWindow).setOnClickListener(v -> applyWindowCommand(SW_MINIMIZE));
+        findViewById(R.id.BTMaximizeWindow).setOnClickListener(v -> applyWindowCommand(SW_MAXIMIZE));
+        findViewById(R.id.BTRestoreWindow).setOnClickListener(v -> applyWindowCommand(WinHandler.SW_RESTORE));
         if (!windowItems.isEmpty()) selectWindow(0);
         setOnShowListener(dialog -> {
             if (selectedWindowIndex >= 0 && selectedWindowIndex < windowItems.size()) {
@@ -166,6 +173,16 @@ public class ActiveWindowsDialog extends ContentDialog {
 
     public void cycleSelection(boolean reverse) {
         selectWindow(selectedWindowIndex + (reverse ? -1 : 1));
+    }
+
+    private void applyWindowCommand(int command) {
+        if (selectedWindowIndex < 0 || selectedWindowIndex >= windowEntries.size()) return;
+        Window window = windowEntries.get(selectedWindowIndex);
+        long handle = window.getHandle();
+        if (handle == 0) return;
+        activity.getWinHandler().showWindow(handle, command);
+        activity.getWinHandler().bringToFront(window.getClassName(), handle);
+        dismiss();
     }
 
     private void activateSelectedWindow() {
