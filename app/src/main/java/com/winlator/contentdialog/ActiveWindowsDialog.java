@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 
 import com.winlator.R;
@@ -27,6 +28,7 @@ public class ActiveWindowsDialog extends ContentDialog {
     private final XServerDisplayActivity activity;
     private final ArrayList<View> windowItems = new ArrayList<>();
     private final ArrayList<Window> windowEntries = new ArrayList<>();
+    private HorizontalScrollView windowScrollView;
     private int selectedWindowIndex = -1;
 
     public ActiveWindowsDialog(XServerDisplayActivity activity) {
@@ -35,6 +37,7 @@ public class ActiveWindowsDialog extends ContentDialog {
         setCancelable(false);
         setTitle(R.string.active_windows);
         setIcon(R.drawable.icon_active_windows);
+        windowScrollView = findViewById(R.id.HSVWindowList);
 
         setOnKeyListener((dialog, keyCode, event) -> {
             if (event.getAction() != KeyEvent.ACTION_DOWN) {
@@ -146,6 +149,16 @@ public class ActiveWindowsDialog extends ContentDialog {
         selectedWindowIndex = (index % windowItems.size() + windowItems.size()) % windowItems.size();
         View selected = windowItems.get(selectedWindowIndex);
         selected.requestFocus();
+        if (windowScrollView != null) {
+            selected.post(() -> {
+                int itemLeft = selected.getLeft();
+                int itemRight = selected.getRight();
+                int visibleLeft = windowScrollView.getScrollX();
+                int visibleRight = visibleLeft + windowScrollView.getWidth();
+                if (itemLeft < visibleLeft) windowScrollView.smoothScrollTo(itemLeft, 0);
+                else if (itemRight > visibleRight) windowScrollView.smoothScrollTo(itemRight - windowScrollView.getWidth(), 0);
+            });
+        }
         for (int i = 0; i < windowItems.size(); i++) {
             windowItems.get(i).setAlpha(i == selectedWindowIndex ? 1.0f : 0.58f);
         }
