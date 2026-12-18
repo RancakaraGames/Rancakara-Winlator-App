@@ -111,6 +111,17 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("SHGetSpecialFolderPathW(hwnd, folder, CSIDL_PROFILE, FALSE)", patch)
         self.assertIn('ShellExecuteW(hwnd, L"open", L"explorer.exe", folder, NULL, SW_SHOWNORMAL)', patch)
 
+    def test_pinned_apps_are_persisted_and_rendered_before_other_apps(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("START_PANEL_PIN", patch)
+        self.assertIn("CSIDL_APPDATA", patch)
+        self.assertIn("StartPanel.ini", patch)
+        self.assertIn('GetPrivateProfileStringW(L"Pinned"', patch)
+        self.assertIn('WritePrivateProfileStringW(L"Pinned"', patch)
+        self.assertIn("entry->pinned = !entry->pinned;", patch)
+        self.assertIn("if ((int)entry->pinned != pass) continue;", patch)
+        self.assertIn('DrawTextW(draw->hDC, L"Pinned"', patch)
+
     def test_keeps_shortcut_display_name_without_trailing_dot(self):
         patch = self.patch.read_text(encoding="utf-8").replace(
             "+static void helper(void) { }",
