@@ -137,6 +137,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     private final WinHandler winHandler = new WinHandler(this);
     private float globalCursorSpeed = 1.0f;
     private boolean capturePointerOnExternalMouse = true;
+    private boolean altTabShortcutActive;
     private MagnifierView magnifierView;
     private DebugDialog debugDialog;
     public int frameRatingWindowId = -1;
@@ -829,8 +830,28 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         return !winHandler.onGenericMotionEvent(event) && !touchpadView.onExternalMouseEvent(event) && super.dispatchGenericMotionEvent(event);
     }
 
+    private boolean handleAltTabKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_TAB) return false;
+
+        if (event.getAction() == KeyEvent.ACTION_UP && altTabShortcutActive) {
+            altTabShortcutActive = false;
+            return true;
+        }
+
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.isAltPressed() && environment != null) {
+            altTabShortcutActive = true;
+            if (event.getRepeatCount() == 0 && !isFinishing()) {
+                new ActiveWindowsDialog(this).show();
+            }
+            return true;
+        }
+
+        return altTabShortcutActive;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (handleAltTabKeyEvent(event)) return true;
         return (!inputControlsView.onKeyEvent(event) && !winHandler.onKeyEvent(event) && xServer.keyboard.onKeyEvent(event)) ||
                (!ExternalController.isGameController(event.getDevice()) && super.dispatchKeyEvent(event));
     }
