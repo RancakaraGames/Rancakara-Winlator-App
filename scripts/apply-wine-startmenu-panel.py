@@ -34,7 +34,7 @@ if "show_start_panel(hwnd);" in source:
     raise SystemExit("Start panel already appears to be applied; refusing duplicate insertion")
 source = source.replace(anchor, helper + anchor + "\n    show_start_panel(hwnd);\n    return;", 1)
 required = ("show_start_panel(hwnd);", "refresh_start_panel_list", "scan_start_panel_folder",
-            "START_PANEL_SEARCH", "START_PANEL_PIN", "GetPrivateProfileStringW", "WritePrivateProfileStringW", "ShellExecuteW(hwnd, L\"open\", L\"explorer.exe\"")
+            "START_PANEL_SEARCH", "START_PANEL_PIN", "LBN_SELCHANGE", "Unpin app", "GetPrivateProfileStringW", "WritePrivateProfileStringW", "ShellExecuteW(hwnd, L\"open\", L\"explorer.exe\"")
 for marker in required:
     if marker not in source:
         raise SystemExit("Start panel validation failed; missing " + marker)
