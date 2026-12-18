@@ -38,7 +38,11 @@ public class ActiveWindowsDialog extends ContentDialog {
 
         setOnKeyListener((dialog, keyCode, event) -> {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_TAB) {
+            if (keyCode == KeyEvent.KEYCODE_TAB) {
+                selectWindow(selectedWindowIndex + (event.isShiftPressed() ? -1 : 1));
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 selectWindow(selectedWindowIndex + 1);
                 return true;
             }
