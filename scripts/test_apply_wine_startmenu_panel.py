@@ -94,6 +94,17 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("LB_GETCURSEL, 0, 0) == LB_ERR", patch)
         self.assertIn("LB_SETCURSEL, 0, 0", patch)
 
+    def test_start_panel_entries_are_sorted_and_path_deduplicated(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("if (!lstrcmpiW((*cursor)->path, path)) return;", patch)
+        self.assertIn("lstrcmpiW((*cursor)->name, entry->name) < 0", patch)
+        self.assertIn("entry->next = *cursor;", patch)
+
+    def test_start_panel_scan_skips_reparse_point_directories(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("FILE_ATTRIBUTE_REPARSE_POINT", patch)
+        self.assertIn("if (!(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))", patch)
+
     def test_keeps_shortcut_display_name_without_trailing_dot(self):
         patch = self.patch.read_text(encoding="utf-8").replace(
             "+static void helper(void) { }",
