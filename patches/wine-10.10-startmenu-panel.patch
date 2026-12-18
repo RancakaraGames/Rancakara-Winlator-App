@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,379 @@
+@@ -446,1 +446,392 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -29,6 +29,7 @@ through it while retaining the original menu implementation as fallback code.
 +#define START_PANEL_SETTINGS 1004
 +#define START_PANEL_RUN 1005
 +#define START_PANEL_POWER 1006
++#define START_PANEL_HOME 1007
 +
 +static WCHAR *duplicate_wstr(const WCHAR *value)
 +{
@@ -211,6 +212,8 @@ through it while retaining the original menu implementation as fallback code.
 +                        18, 148, 130, 34, hwnd, (HMENU)START_PANEL_RUN, NULL, NULL);
 +        CreateWindowExW(0, L"BUTTON", L"Power", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
 +                        18, 190, 130, 34, hwnd, (HMENU)START_PANEL_POWER, NULL, NULL);
++        CreateWindowExW(0, L"BUTTON", L"Home folder", WS_CHILD|WS_VISIBLE|WS_TABSTOP,
++                        18, 232, 130, 34, hwnd, (HMENU)START_PANEL_HOME, NULL, NULL);
 +        {
 +            WCHAR folder[MAX_PATH];
 +            clear_start_panel_entries();
@@ -320,6 +323,16 @@ through it while retaining the original menu implementation as fallback code.
 +            return 0;
 +        case START_PANEL_POWER:
 +            shut_down(hwnd);
++            return 0;
++        case START_PANEL_HOME:
++            {
++                WCHAR folder[MAX_PATH];
++                if (SHGetSpecialFolderPathW(hwnd, folder, CSIDL_PROFILE, FALSE))
++                    ShellExecuteW(hwnd, L"open", L"explorer.exe", folder, NULL, SW_SHOWNORMAL);
++                else
++                    ShellExecuteW(hwnd, L"open", L"explorer.exe", NULL, NULL, SW_SHOWNORMAL);
++            }
++            DestroyWindow(hwnd);
 +            return 0;
 +        }
 +        break;
