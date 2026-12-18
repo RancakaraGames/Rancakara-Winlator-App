@@ -379,6 +379,14 @@ through it while retaining the original menu implementation as fallback code.
 +            if (HIWORD(wparam) == EN_CHANGE) refresh_start_panel_list();
 +            return 0;
 +        case START_PANEL_LIST:
++            if (HIWORD(wparam) == LBN_SELCHANGE)
++            {
++                LRESULT index = SendMessageW(start_panel_list, LB_GETCURSEL, 0, 0);
++                struct start_panel_entry *entry = index == LB_ERR ? NULL :
++                    (struct start_panel_entry *)SendMessageW(start_panel_list, LB_GETITEMDATA, index, 0);
++                SetWindowTextW(GetDlgItem(hwnd, START_PANEL_PIN),
++                               entry ? (entry->pinned ? L"Unpin app" : L"Pin app") : L"Pin / Unpin");
++            }
 +            if (HIWORD(wparam) == LBN_DBLCLK) launch_start_panel_selection();
 +            return 0;
 +        case START_PANEL_PIN:
