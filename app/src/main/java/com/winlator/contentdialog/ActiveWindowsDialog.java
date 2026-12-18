@@ -146,9 +146,8 @@ public class ActiveWindowsDialog extends ContentDialog {
         selectedWindowIndex = (index % windowItems.size() + windowItems.size()) % windowItems.size();
         View selected = windowItems.get(selectedWindowIndex);
         selected.requestFocus();
-        selected.setAlpha(0.72f);
         for (int i = 0; i < windowItems.size(); i++) {
-            if (i != selectedWindowIndex) windowItems.get(i).setAlpha(1.0f);
+            windowItems.get(i).setAlpha(i == selectedWindowIndex ? 1.0f : 0.58f);
         }
     }
 
