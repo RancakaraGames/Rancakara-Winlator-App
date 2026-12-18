@@ -111,6 +111,11 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("SHGetSpecialFolderPathW(hwnd, folder, CSIDL_PROFILE, FALSE)", patch)
         self.assertIn('ShellExecuteW(hwnd, L"open", L"explorer.exe", folder, NULL, SW_SHOWNORMAL)', patch)
 
+    def test_pin_toggle_refreshes_button_label_after_selection_restore(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("entry->pinned ? L\"Unpin app\" : L\"Pin app\"", patch)
+        self.assertIn("GetDlgItem(start_panel_window, START_PANEL_PIN)", patch)
+
     def test_pin_button_label_tracks_selected_shortcut_state(self):
         patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
         self.assertIn("HIWORD(wparam) == LBN_SELCHANGE", patch)
