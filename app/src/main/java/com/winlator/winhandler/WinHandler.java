@@ -25,6 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class WinHandler {
+    public static final int SW_RESTORE = 9;
     private static final short SERVER_PORT = 7947;
     private static final short CLIENT_PORT = 7946;
     private DatagramSocket socket;
