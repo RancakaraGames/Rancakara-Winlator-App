@@ -26,6 +26,7 @@ import java.util.ArrayList;
 public class ActiveWindowsDialog extends ContentDialog {
     private final XServerDisplayActivity activity;
     private final ArrayList<View> windowItems = new ArrayList<>();
+    private final ArrayList<Window> windowEntries = new ArrayList<>();
     private int selectedWindowIndex = -1;
 
     public ActiveWindowsDialog(XServerDisplayActivity activity) {
@@ -66,6 +67,7 @@ public class ActiveWindowsDialog extends ContentDialog {
 
         ArrayList<Window> windows = collectActiveWindows();
         loadWindowViews(windows);
+        if (!windowItems.isEmpty()) selectWindow(0);
     }
 
     private void loadWindowViews(ArrayList<Window> windows) {
@@ -120,9 +122,10 @@ public class ActiveWindowsDialog extends ContentDialog {
             itemView.setFocusableInTouchMode(true);
             itemView.setOnClickListener((v) -> {
                 selectedWindowIndex = windowItems.indexOf(v);
-                activateSelectedWindow();
+                activateWindow(window);
             });
             windowItems.add(itemView);
+            windowEntries.add(window);
             llWindowList.addView(itemView);
         }
     }
@@ -139,8 +142,17 @@ public class ActiveWindowsDialog extends ContentDialog {
     }
 
     private void activateSelectedWindow() {
-        if (selectedWindowIndex < 0 || selectedWindowIndex >= windowItems.size()) return;
-        windowItems.get(selectedWindowIndex).performClick();
+        if (selectedWindowIndex < 0 || selectedWindowIndex >= windowEntries.size()) return;
+        activateWindow(windowEntries.get(selectedWindowIndex));
+    }
+
+    private void activateWindow(Window window) {
+        long handle = window.getHandle();
+        if (window.isIconic() && handle != 0) {
+            activity.getWinHandler().showWindow(handle, WinHandler.SW_RESTORE);
+        }
+        activity.getWinHandler().bringToFront(window.getClassName(), handle);
+        dismiss();
     }
 
     private void collectActiveWindows(Window window, ArrayList<Window> result) {
