@@ -1,6 +1,7 @@
 package com.winlator.contentdialog;
 
 import android.graphics.Bitmap;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -24,6 +25,8 @@ import java.util.ArrayList;
 
 public class ActiveWindowsDialog extends ContentDialog {
     private final XServerDisplayActivity activity;
+    private final ArrayList<View> windowItems = new ArrayList<>();
+    private int selectedWindowIndex = -1;
 
     public ActiveWindowsDialog(XServerDisplayActivity activity) {
         super(activity, R.layout.active_windows_dialog);
@@ -31,6 +34,27 @@ public class ActiveWindowsDialog extends ContentDialog {
         setCancelable(false);
         setTitle(R.string.active_windows);
         setIcon(R.drawable.icon_active_windows);
+
+        setOnKeyListener((dialog, keyCode, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_TAB) {
+                selectWindow(selectedWindowIndex + 1);
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                selectWindow(selectedWindowIndex - 1);
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_CENTER) {
+                activateSelectedWindow();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_BACK) {
+                dismiss();
+                return true;
+            }
+            return false;
+        });
 
         Button showDesktopButton = findViewById(R.id.BTCancel);
         showDesktopButton.setVisibility(View.VISIBLE);
@@ -92,17 +116,31 @@ public class ActiveWindowsDialog extends ContentDialog {
                 ivWindow.setLayoutParams(new FrameLayout.LayoutParams(imageHeight, imageHeight));
             }
 
-            ivWindow.setOnClickListener((v) -> {
-                long handle = window.getHandle();
-                if (window.isIconic() && handle != 0) {
-                    activity.getWinHandler().showWindow(handle, WinHandler.SW_RESTORE);
-                }
-                activity.getWinHandler().bringToFront(window.getClassName(), handle);
-                dismiss();
+            itemView.setFocusable(true);
+            itemView.setFocusableInTouchMode(true);
+            itemView.setOnClickListener((v) -> {
+                selectedWindowIndex = windowItems.indexOf(v);
+                activateSelectedWindow();
             });
-
+            windowItems.add(itemView);
             llWindowList.addView(itemView);
         }
+    }
+
+    private void selectWindow(int index) {
+        if (windowItems.isEmpty()) return;
+        selectedWindowIndex = (index % windowItems.size() + windowItems.size()) % windowItems.size();
+        View selected = windowItems.get(selectedWindowIndex);
+        selected.requestFocus();
+        selected.setAlpha(0.72f);
+        for (int i = 0; i < windowItems.size(); i++) {
+            if (i != selectedWindowIndex) windowItems.get(i).setAlpha(1.0f);
+        }
+    }
+
+    private void activateSelectedWindow() {
+        if (selectedWindowIndex < 0 || selectedWindowIndex >= windowItems.size()) return;
+        windowItems.get(selectedWindowIndex).performClick();
     }
 
     private void collectActiveWindows(Window window, ArrayList<Window> result) {
