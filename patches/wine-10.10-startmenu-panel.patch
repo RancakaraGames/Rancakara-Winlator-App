@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,465 @@
+@@ -446,1 +446,467 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -39,6 +39,8 @@ through it while retaining the original menu implementation as fallback code.
 +    if (copy) lstrcpyW(copy, value);
 +    return copy;
 +}
++
++static void refresh_start_panel_list(void);
 +
 +static BOOL get_start_panel_pins_file(WCHAR *file, DWORD size)
 +{
