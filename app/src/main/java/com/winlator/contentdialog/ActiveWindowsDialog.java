@@ -18,6 +18,7 @@ import com.winlator.xserver.Drawable;
 import com.winlator.xserver.Window;
 import com.winlator.xserver.XLock;
 import com.winlator.xserver.XServer;
+import com.winlator.winhandler.WinHandler;
 
 import java.util.ArrayList;
 
@@ -92,7 +93,11 @@ public class ActiveWindowsDialog extends ContentDialog {
             }
 
             ivWindow.setOnClickListener((v) -> {
-                activity.getWinHandler().bringToFront(window.getClassName(), window.getHandle());
+                long handle = window.getHandle();
+                if (window.isIconic() && handle != 0) {
+                    activity.getWinHandler().showWindow(handle, WinHandler.SW_RESTORE);
+                }
+                activity.getWinHandler().bringToFront(window.getClassName(), handle);
                 dismiss();
             });
 
