@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
     <HorizontalScrollView
         android:id="@+id/HSVWindowList"
         android:layout_width="430dp"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:fillViewport="false">
 
         <LinearLayout
             android:id="@+id/LLWindowList"
@@ -22,4 +24,31 @@
         android:gravity="center"
         android:text="@string/no_items_to_display"
         android:visibility="gone" />
-</FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/LLWindowActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
+
+        <Button
+            android:id="@+id/BTMinimizeWindow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/minimize_window" />
+
+        <Button
+            android:id="@+id/BTMaximizeWindow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/maximize_window" />
+
+        <Button
+            android:id="@+id/BTRestoreWindow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/restore_window" />
+    </LinearLayout>
+</LinearLayout>
