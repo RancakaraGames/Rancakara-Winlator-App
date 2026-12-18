@@ -141,6 +141,10 @@ public class ActiveWindowsDialog extends ContentDialog {
         }
     }
 
+    public void cycleSelection(boolean reverse) {
+        selectWindow(selectedWindowIndex + (reverse ? -1 : 1));
+    }
+
     private void activateSelectedWindow() {
         if (selectedWindowIndex < 0 || selectedWindowIndex >= windowEntries.size()) return;
         activateWindow(windowEntries.get(selectedWindowIndex));
