@@ -138,6 +138,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     private float globalCursorSpeed = 1.0f;
     private boolean capturePointerOnExternalMouse = true;
     private boolean altTabShortcutActive;
+    private ActiveWindowsDialog activeWindowsDialog;
     private MagnifierView magnifierView;
     private DebugDialog debugDialog;
     public int frameRatingWindowId = -1;
@@ -386,7 +387,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                 drawerLayout.closeDrawers();
                 break;
             case R.id.menu_item_active_windows:
-                (new ActiveWindowsDialog(this)).show();
+                showActiveWindowsDialog(false);
                 drawerLayout.closeDrawers();
                 break;
             case R.id.menu_item_magnifier:
@@ -830,6 +831,17 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         return !winHandler.onGenericMotionEvent(event) && !touchpadView.onExternalMouseEvent(event) && super.dispatchGenericMotionEvent(event);
     }
 
+    private void showActiveWindowsDialog(boolean cycle) {
+        if (activeWindowsDialog != null && activeWindowsDialog.isShowing()) {
+            if (cycle) activeWindowsDialog.cycleSelection(false);
+            return;
+        }
+
+        activeWindowsDialog = new ActiveWindowsDialog(this);
+        activeWindowsDialog.setOnDismissListener(dialog -> activeWindowsDialog = null);
+        activeWindowsDialog.show();
+    }
+
     private boolean handleAltTabKeyEvent(KeyEvent event) {
         if (event.getKeyCode() != KeyEvent.KEYCODE_TAB) return false;
 
@@ -841,7 +853,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.isAltPressed() && environment != null) {
             altTabShortcutActive = true;
             if (event.getRepeatCount() == 0 && !isFinishing()) {
-                new ActiveWindowsDialog(this).show();
+                if (activeWindowsDialog != null && activeWindowsDialog.isShowing()) {
+                    activeWindowsDialog.cycleSelection(event.isShiftPressed());
+                }
+                else showActiveWindowsDialog(false);
             }
             return true;
         }
