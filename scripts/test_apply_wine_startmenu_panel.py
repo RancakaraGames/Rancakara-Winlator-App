@@ -25,7 +25,7 @@ class StartPanelInjectorTest(unittest.TestCase):
             "-void do_startmenu(HWND hwnd)\n"
             "+static void helper(void) { }\n"
             "+static void launch(void) { }\n"
-            "+/* refresh_start_panel_list scan_start_panel_folder START_PANEL_SEARCH START_PANEL_PIN GetPrivateProfileStringW WritePrivateProfileStringW */\n"
+            "+/* refresh_start_panel_list scan_start_panel_folder START_PANEL_SEARCH START_PANEL_PIN LBN_SELCHANGE Unpin app GetPrivateProfileStringW WritePrivateProfileStringW */\n"
             "+/* ShellExecuteW(hwnd, L\"open\", L\"explorer.exe\", NULL, NULL, SW_SHOWNORMAL) */\n"
             "+void do_startmenu(HWND hwnd)\n"
             "@@ -11,1 +15,3 @@\n"
@@ -110,6 +110,12 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("START_PANEL_HOME", patch)
         self.assertIn("SHGetSpecialFolderPathW(hwnd, folder, CSIDL_PROFILE, FALSE)", patch)
         self.assertIn('ShellExecuteW(hwnd, L"open", L"explorer.exe", folder, NULL, SW_SHOWNORMAL)', patch)
+
+    def test_pin_button_label_tracks_selected_shortcut_state(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("HIWORD(wparam) == LBN_SELCHANGE", patch)
+        self.assertIn('entry ? (entry->pinned ? L"Unpin app" : L"Pin app")', patch)
+        self.assertIn("GetDlgItem(hwnd, START_PANEL_PIN)", patch)
 
     def test_pinned_apps_are_persisted_and_rendered_before_other_apps(self):
         patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
