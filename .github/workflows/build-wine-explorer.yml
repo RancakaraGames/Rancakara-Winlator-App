@@ -55,6 +55,11 @@ jobs:
           grep -n 'ShellExecuteW(hwnd, L"open", L"control.exe"' /tmp/wine/programs/explorer/startmenu.c
           grep -n "START_PANEL_HOME" /tmp/wine/programs/explorer/startmenu.c
           grep -n "CSIDL_PROFILE" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "START_PANEL_PIN" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "CSIDL_APPDATA" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "GetPrivateProfileStringW" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "WritePrivateProfileStringW" /tmp/wine/programs/explorer/startmenu.c
+          grep -n "StartPanel.ini" /tmp/wine/programs/explorer/startmenu.c
           grep -n "MIM_BACKGROUND" /tmp/wine/programs/explorer/startmenu.c
           grep -n "return menu_wndproc( hwnd, msg, wparam, lparam );" /tmp/wine/programs/explorer/systray.c
       - name: Configure Wine cross build
