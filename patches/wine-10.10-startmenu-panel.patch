@@ -9,7 +9,7 @@ through it while retaining the original menu implementation as fallback code.
 
 --- a/programs/explorer/startmenu.c
 +++ b/programs/explorer/startmenu.c
-@@ -446,1 +446,368 @@
+@@ -446,1 +446,379 @@
 -void do_startmenu(HWND hwnd)
 +struct start_panel_entry
 +{
@@ -53,13 +53,16 @@ through it while retaining the original menu implementation as fallback code.
 +
 +static void add_start_panel_entry(const WCHAR *path, const WCHAR *filename)
 +{
-+    struct start_panel_entry *entry;
++    struct start_panel_entry *entry, **cursor;
 +    WCHAR name[MAX_PATH];
 +    int length = lstrlenW(filename);
 +
 +    if (length < 5 || CompareStringW(LOCALE_USER_DEFAULT, NORM_IGNORECASE,
 +                                      filename + length - 4, 4, L".lnk", 4) != CSTR_EQUAL)
 +        return;
++
++    for (cursor = &start_panel_entries; *cursor; cursor = &(*cursor)->next)
++        if (!lstrcmpiW((*cursor)->path, path)) return;
 +
 +    lstrcpynW(name, filename, min(length - 3, MAX_PATH));
 +    entry = calloc(1, sizeof(*entry));
@@ -73,8 +76,13 @@ through it while retaining the original menu implementation as fallback code.
 +        free(entry);
 +        return;
 +    }
-+    entry->next = start_panel_entries;
-+    start_panel_entries = entry;
++    cursor = &start_panel_entries;
++    while (*cursor && (lstrcmpiW((*cursor)->name, entry->name) < 0 ||
++           (!lstrcmpiW((*cursor)->name, entry->name) &&
++            lstrcmpiW((*cursor)->path, entry->path) < 0)))
++        cursor = &(*cursor)->next;
++    entry->next = *cursor;
++    *cursor = entry;
 +}
 +
 +static void scan_start_panel_folder(const WCHAR *folder, unsigned int depth)
@@ -98,7 +106,10 @@ through it while retaining the original menu implementation as fallback code.
 +        if (path[lstrlenW(path) - 1] != L'\\') lstrcatW(path, L"\\");
 +        lstrcatW(path, data.cFileName);
 +        if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-+            scan_start_panel_folder(path, depth + 1);
++        {
++            if (!(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
++                scan_start_panel_folder(path, depth + 1);
++        }
 +        else
 +            add_start_panel_entry(path, data.cFileName);
 +    } while (FindNextFileW(find, &data));
