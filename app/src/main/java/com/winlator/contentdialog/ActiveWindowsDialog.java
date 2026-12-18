@@ -37,7 +37,9 @@ public class ActiveWindowsDialog extends ContentDialog {
         setIcon(R.drawable.icon_active_windows);
 
         setOnKeyListener((dialog, keyCode, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (event.getAction() != KeyEvent.ACTION_DOWN) {
+                return keyCode == KeyEvent.KEYCODE_TAB;
+            }
             if (keyCode == KeyEvent.KEYCODE_TAB) {
                 selectWindow(selectedWindowIndex + (event.isShiftPressed() ? -1 : 1));
                 return true;
@@ -72,6 +74,11 @@ public class ActiveWindowsDialog extends ContentDialog {
         ArrayList<Window> windows = collectActiveWindows();
         loadWindowViews(windows);
         if (!windowItems.isEmpty()) selectWindow(0);
+        setOnShowListener(dialog -> {
+            if (selectedWindowIndex >= 0 && selectedWindowIndex < windowItems.size()) {
+                windowItems.get(selectedWindowIndex).requestFocus();
+            }
+        });
     }
 
     private void loadWindowViews(ArrayList<Window> windows) {
