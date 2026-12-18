@@ -105,6 +105,12 @@ class StartPanelInjectorTest(unittest.TestCase):
         self.assertIn("FILE_ATTRIBUTE_REPARSE_POINT", patch)
         self.assertIn("if (!(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))", patch)
 
+    def test_home_folder_shortcut_opens_profile_in_wine_explorer(self):
+        patch = (ROOT / "patches" / "wine-10.10-startmenu-panel.patch").read_text(encoding="utf-8")
+        self.assertIn("START_PANEL_HOME", patch)
+        self.assertIn("SHGetSpecialFolderPathW(hwnd, folder, CSIDL_PROFILE, FALSE)", patch)
+        self.assertIn('ShellExecuteW(hwnd, L"open", L"explorer.exe", folder, NULL, SW_SHOWNORMAL)', patch)
+
     def test_keeps_shortcut_display_name_without_trailing_dot(self):
         patch = self.patch.read_text(encoding="utf-8").replace(
             "+static void helper(void) { }",
