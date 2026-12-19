@@ -181,7 +181,9 @@ public class ActiveWindowsDialog extends ContentDialog {
         long handle = window.getHandle();
         if (handle == 0) return;
         activity.getWinHandler().showWindow(handle, command);
-        activity.getWinHandler().bringToFront(window.getClassName(), handle);
+        if (command != SW_MINIMIZE) {
+            activity.getWinHandler().bringToFront(window.getClassName(), handle);
+        }
         dismiss();
     }
 
