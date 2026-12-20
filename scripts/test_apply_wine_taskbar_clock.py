@@ -16,12 +16,12 @@ static void sync_taskbar_buttons(void)
     int right = tray_width - nb_displayed * icon_cx;
     LIST_FOR_EACH_ENTRY( win, &taskbar_buttons, struct taskbar_button, entry )
     {
-        if (!win->hwnd) continue;  /* start button */
+        if (!win->hwnd)  /* start button */
     }
 }
 static void do_show_systray(void)
 {
-    tray_height = max( icon_cy + 12, size.cy + 12 );
+    tray_height = max( icon_cy, size.cy );
 }
 static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
 {
