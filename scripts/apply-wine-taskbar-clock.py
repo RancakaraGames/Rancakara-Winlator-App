@@ -39,18 +39,16 @@ once("int right = tray_width - nb_displayed * icon_cx;",
      "int right = tray_width - nb_displayed * icon_cx - TASKBAR_CLOCK_WIDTH;",
      "reserved clock width")
 
-once("    LIST_FOR_EACH_ENTRY( win, &taskbar_buttons, struct taskbar_button, entry )\n    {\n        if (!win->hwnd) continue;  /* start button */",
+once("    /* shrink buttons if space is tight */",
      """    if (taskbar_clock)
         SetWindowPos( taskbar_clock, 0, right, 0, TASKBAR_CLOCK_WIDTH, tray_height,
                       SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW );
 
-    LIST_FOR_EACH_ENTRY( win, &taskbar_buttons, struct taskbar_button, entry )
-    {
-        if (!win->hwnd) continue;  /* start button */""",
+    /* shrink buttons if space is tight */""",
      "clock placement")
 
-once("    tray_height = max( icon_cy + 12, size.cy + 12 );",
-     """    tray_height = max( icon_cy + 12, size.cy + 12 );
+once("    tray_height = max( icon_cy, size.cy );",
+     """    tray_height = max( icon_cy, size.cy );
     if (!taskbar_clock)
         taskbar_clock = CreateWindowW( L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_CENTER | SS_CENTERIMAGE,
                                        0, 0, TASKBAR_CLOCK_WIDTH, tray_height, tray_window,
