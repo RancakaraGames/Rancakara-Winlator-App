@@ -49,7 +49,7 @@ once("    LIST_FOR_EACH_ENTRY( win, &taskbar_buttons, struct taskbar_button, ent
         if (!win->hwnd) continue;  /* start button */""",
      "clock placement")
 
-once("    tray_height = max( icon_cy, size.cy );",
+once("    tray_height = max( icon_cy + 12, size.cy + 12 );",
      """    tray_height = max( icon_cy + 12, size.cy + 12 );
     if (!taskbar_clock)
         taskbar_clock = CreateWindowW( L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_CENTER | SS_CENTERIMAGE,
