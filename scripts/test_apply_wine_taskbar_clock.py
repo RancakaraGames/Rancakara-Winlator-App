@@ -18,6 +18,7 @@ static void sync_taskbar_buttons(void)
     {
         if (!win->hwnd)  /* start button */
     }
+    /* shrink buttons if space is tight */
 }
 static void do_show_systray(void)
 {
