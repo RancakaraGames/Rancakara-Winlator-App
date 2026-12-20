@@ -47,8 +47,9 @@ once("    /* shrink buttons if space is tight */",
     /* shrink buttons if space is tight */""",
      "clock placement")
 
-once("    tray_height = max( icon_cy, size.cy );",
+once("    tray_height = max( icon_cy, size.cy );\n    start_button_width = size.cx;",
      """    tray_height = max( icon_cy, size.cy );
+    start_button_width = size.cx;
     if (!taskbar_clock)
         taskbar_clock = CreateWindowW( L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_CENTER | SS_CENTERIMAGE,
                                        0, 0, TASKBAR_CLOCK_WIDTH, tray_height, tray_window,
