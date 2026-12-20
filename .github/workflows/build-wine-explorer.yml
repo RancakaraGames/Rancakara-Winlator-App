@@ -10,6 +10,8 @@ on:
       - patches/wine-10.10-startmenu-panel.patch
       - scripts/apply-wine-startmenu-panel.py
       - scripts/test_apply_wine_startmenu_panel.py
+      - scripts/apply-wine-taskbar-clock.py
+      - scripts/test_apply_wine_taskbar_clock.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,8 +21,8 @@ jobs:
     timeout-minutes: 76
     steps:
       - uses: actions/checkout@v4
-      - name: Test Start panel source injector
-        run: python3 -m unittest scripts.test_apply_wine_startmenu_panel -v
+      - name: Test Wine shell source injectors
+        run: python3 -m unittest scripts.test_apply_wine_startmenu_panel scripts.test_apply_wine_taskbar_clock -v
       - name: Install Wine cross-build dependencies
         run: |
           sudo apt-get update
@@ -31,6 +33,7 @@ jobs:
           git clone --depth 1 --branch wine-10.10 https://github.com/wine-mirror/wine.git /tmp/wine
           git -C /tmp/wine apply --check "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
           git -C /tmp/wine apply "$GITHUB_WORKSPACE/patches/wine-10.10-desktop-icons-vertical.patch"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-wine-taskbar-clock.py" /tmp/wine/programs/explorer/systray.c
           git -C /tmp/wine apply --check "$GITHUB_WORKSPACE/patches/wine-10.10-startmenu-modern.patch"
           git -C /tmp/wine apply "$GITHUB_WORKSPACE/patches/wine-10.10-startmenu-modern.patch"
           python3 "$GITHUB_WORKSPACE/scripts/apply-wine-startmenu-panel.py" \
