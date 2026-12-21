@@ -23,6 +23,7 @@ static void sync_taskbar_buttons(void)
 static void do_show_systray(void)
 {
     tray_height = max( icon_cy, size.cy );
+    start_button_width = size.cx;
 }
 static LRESULT WINAPI shell_traywnd_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
 {
