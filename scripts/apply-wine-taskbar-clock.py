@@ -47,7 +47,7 @@ once("    /* shrink buttons if space is tight */",
     /* shrink buttons if space is tight */""",
      "clock placement")
 
-once("    tray_height = max( icon_cy, size.cy );\n    start_button_width = size.cx;",
+once("    start_button_width = size.cx;",
      """    tray_height = max( icon_cy, size.cy );
     start_button_width = size.cx;
     if (!taskbar_clock)
